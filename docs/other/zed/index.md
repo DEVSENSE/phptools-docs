@@ -25,6 +25,8 @@ Add the following to your Zed _settings_ to enable PHP Tools:
 
 Obtain a "Visual Studio Code" license or "All Bundle" license key at [Purchase Page](https://www.devsense.com/purchase).
 
+Premium features in Zed include [code actions](../../vscode/code%20actions/overview.md) and [Starred Suggestions](../../vscode/ai/starred-suggestions.md) - local AI ranking that moves the most likely members to the top of the completion list and marks them with a star (★).
+
 To activate the license, either add `"Your_License_Key"` into [`initialization_options`](https://zed.dev/docs/configuring-zed#lsp) setting:
 
 ```json
