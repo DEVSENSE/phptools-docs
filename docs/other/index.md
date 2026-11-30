@@ -19,10 +19,10 @@ See [PHP Tools for Visual Studio Downloads](https://www.devsense.com/en/download
 
 ## Tools
 
-- [Zed Editor Support](./zed/index.md)
+- [Zed Editor Support](./zed/index.md) (includes Premium features such as [Starred Suggestions](../vscode/ai/starred-suggestions.md))
 - [Standalone Language Server](./lsp/index.md)
 - [Standalone MCP Server](./mcp/index.md)
-- [Standalone PHP Analysis Tool](./mcp/index.md) (_experimental_)
+- [Standalone PHP Analysis Tool (`phpy`)](./phpy/index.md) (_experimental_)
 
 ## Resources
 
