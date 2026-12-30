@@ -46,7 +46,7 @@ function make(string $class): object
 $gateway = make(StripeGateway::class);
 ```
 
-Type `$gateway->` on the next line and the list shows `StripeGateway`'s members, not a bare `object`'s. PHPDoc generics and conditional types, most PHPStan and Psalm annotations, `@mixin` and `.phpstorm.meta.php` feed the same inference. This year VS Code got more than a hundred improvements to generics and Laravel, covering models, factories and `class-string<>`. Since October it also infers closure parameters in `array_map()` and `array_filter()`, and it uses the known users of a trait when it types code inside one.
+Type `$gateway->` on the next line and the list shows `StripeGateway`'s members, not a bare `object`'s. PHPDoc generics and most PHPStan and Psalm annotations feed the same inference. This year VS Code got more than a hundred improvements to generics and Laravel, covering models, factories and `class-string<>`. Since October it also infers closure parameters in `array_map()` and `array_filter()`, and it uses the known users of a trait when it types code inside one.
 
 A correct list can still be a long one, so order matters too. Starred Suggestions, new this year in both editors, puts a star on the members you are most likely to want and moves them to the top. After `->`, `?->` or `::`, a model running on your own machine picks the top five, and no code leaves your computer.
 
@@ -86,7 +86,7 @@ When a name can mean more than one thing, hover and navigation in VS Code now sh
 
 When you need the bigger picture, VS Code has two more views. Call Hierarchy, new in September, lists incoming and outgoing calls from the context menu. Type Hierarchy, new in March, walks classes, interfaces and traits.
 
-Then comes the change itself. Since August, rename in VS Code is free for everyone, with no limits, and it works better in Laravel. Visual Studio's rename now handles names in quotes and references inside grouped `use` statements. Promoting a field to a constructor property is a code action in VS Code since September, and in Visual Studio since October, where it keeps attributes. VS Code can also extract an interface, and offers a quick fix for symbols marked `#[Deprecated(replacement: ...)]`. The light bulb has learned small things too: add a missing parameter type hint, remove an unnecessary spread, replace `clone` with `clone with`, all in both editors, and implement abstract members, now properties included.
+Then comes the change itself. Since August, rename in VS Code is free for everyone, with no limits, and it works better in Laravel. Visual Studio's rename now handles names in quotes and references inside grouped `use` statements. Promoting a field to a constructor property is a code action in VS Code since September, and in Visual Studio since October, where it keeps attributes.
 
 ## It speaks your framework
 
@@ -102,7 +102,7 @@ Symfony support came to VS Code late in the year. `services.yaml` completes serv
 
 WordPress developers get hook names with their documentation as they type `add_filter(`, navigation and references for hooks, and completion for your own actions and filters, without WordPress core in the workspace. VS Code has had this since spring; Visual Studio added hook discovery and navigation in the September update.
 
-Visual Studio documents Twig support. In December VS Code got it too: highlighting, comments, brackets, folding, basic diagnostics and experimental variable completion in `.twig` files. In Symfony projects, Twig template parameters complete too.
+Visual Studio already highlights, validates and completes Twig. In December VS Code got it too: highlighting, comments, brackets, folding, basic diagnostics and experimental variable completion in `.twig` files. In Symfony projects, Twig template parameters complete too.
 
 Docs: [Laravel][d-laravel], [WordPress][d-wordpress].
 
@@ -132,7 +132,7 @@ You set a breakpoint, Xdebug stops on it, and the question is what `$request` an
 
 ![Debug adornments in VS Code: values such as $request and $key shown inline beside the lines of a Laravel method while stopped in the debugger](https://docs.devsense.com/vscode/debug/img/debug-php-inlines.png)
 
-This year VS Code started showing a function's return value after Step Out, displaying Xdebug virtual exceptions with clickable stack traces (Xdebug 3.5 and later), and warning when a server path matches no `pathMapping` rule. Breakpoints don't have to stop you: make them conditional, count hits, or log a message to the Debug Console and keep running. You can break on exceptions, warnings or notices, or only on uncaught exceptions. Launch profiles start the built-in server, run the current script in the console, or just listen for Xdebug. It debugs in Docker, over WSL, SSH or a container, and a DBGp proxy lets several developers share one machine. Visual Studio brings Watch, Autos, Locals, the Immediate Window and DataTips.
+This year VS Code started showing a function's return value after Step Out, displaying Xdebug virtual exceptions with clickable stack traces (Xdebug 3.5 and later), and warning when a server path matches no `pathMapping` rule. It debugs in Docker, over WSL, SSH or a container, and Visual Studio brings Watch, Autos, Locals, the Immediate Window and DataTips.
 
 Tests live in the same loop. VS Code's Test Explorer runs, debugs, profiles and measures coverage for PHPUnit, ParaTest and Pest; Visual Studio organizes PHPUnit tests by project, group or suite from `phpunit.xml`. In 2026 completion arrived inside `#[DataProvider()]` in both editors, and in VS Code for Pest's high-order tests.
 
@@ -147,6 +147,10 @@ Docs: [debugging in VS Code][d-debug], [Test Explorer][d-test], [profiling][d-pr
 Ask an agent which methods call `calculateTotal()`, which classes implement `PaymentGateway`, or where a route named `checkout` is used, and it reads files and guesses. In a large codebase, guessing is where the wrong answers come from.
 
 Your agent still does its own job, writing and changing code. What changes is how it finds its footing. Since September, PHP Tools for VS Code includes an MCP server, so instead of opening a dozen files to see which class a call lands on, an agent such as Claude can ask once. The server exposes the language server's understanding of your project as tools, skills and context: symbols and where they are, references, call analysis, and the problems in a file. The answers come from the analysis you already use in the editor, not from reading files and guessing.
+
+![VS Code tool approvals listing the seven tools of the PHP Language Server MCP server](imgs/php-tools-2026/mcp-tools-2026.png)
+
+The server gives the agent seven tools in all.
 
 It works in VS Code and in editors built on it that support MCP server extensions, such as Cursor, Windsurf and Trae, and you can wire it into Antigravity by hand. In October, Codex compatibility and more tools followed. If you would rather not confirm every call, you can let agents run the tools without approval, and the server has settings to switch it on or off and to change its port.
 
@@ -171,7 +175,7 @@ Docs: [other editors][d-other].
 Dates come from the [VS Code changelog][cl].
 
 - January: Unused class members dimmed, and return values after Step Out ([update post][p01]).
-- March: Type Hierarchy and Starred Suggestions ([update post][p03]).
+- March: Type Hierarchy and Starred Suggestions ([Type Hierarchy][p03], [Starred Suggestions][p06]).
 - June: Find References for string values such as WordPress hooks, and Xdebug virtual exceptions ([update post][p06]).
 - September: The MCP server and Call Hierarchy ([update post][p09]).
 - October and November: Codex compatibility and closure inference in `array_map()`, then Doctrine support and the check for conditions that are always false ([changelog][cl]).
