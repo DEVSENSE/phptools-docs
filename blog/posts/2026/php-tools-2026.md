@@ -78,15 +78,15 @@ Docs: [problems in VS Code][d-problems], [code validation in Visual Studio][d-va
 
 ## Find your way, then change it safely
 
-Say you need to change a method that half the codebase touches. Before you rename anything, you want to know who uses it. Find All References answers that, and it has learned to read strings. Since June, VS Code finds a WordPress hook by its name wherever the name appears as a string. Since January, references, navigation and rename also follow strings such as `new ReflectionMethod(Order::class, 'refund')`. Visual Studio resolves names in strings as well: from April, Ctrl+Click on `"show"` goes to the method, and from October it navigates from string literals to the classes and methods they name.
+Say you need to change a method that half the codebase touches. Before you rename anything, you want to know who uses it, and in PHP some of the users never write the name as code. A WordPress hook is a string. So is the method in `new ReflectionMethod(Order::class, 'refund')`.
 
-When a name can mean more than one thing, hover and navigation in VS Code now show every candidate, whether it comes from a stub, a helper or an overload. CodeLens above a constructor counts the `new` calls that reach it, and it now covers property hooks. In Visual Studio you can also navigate into Composer packages and PHAR archives.
+Find All References now reads those strings. Ask for the references to `refund` and the Reflection call is in the list, next to the ordinary calls, and a WordPress hook is found by its name wherever the name appears as a string. Navigation and rename follow the same strings. Visual Studio does it too: Ctrl+Click on a name in quotes, such as `"show"`, jumps to the method.
 
 ![Find All References for site_id in a WordPress project: a peek view with 21 references grouped by file](https://docs.devsense.com/vscode/imgs/find-all-refs.gif)
 
-When you need the bigger picture, VS Code has two more views. Call Hierarchy, new in September, lists incoming and outgoing calls from the context menu. Type Hierarchy, new in March, walks classes, interfaces and traits.
+Seeing the callers is half of it. In VS Code, Call Hierarchy lists the incoming and outgoing calls from the context menu, and Type Hierarchy walks classes, interfaces and traits.
 
-Then comes the change itself. Since August, rename in VS Code is free for everyone, with no limits, and it works better in Laravel. Visual Studio's rename now handles names in quotes and references inside grouped `use` statements. Promoting a field to a constructor property is a code action in VS Code since September, and in Visual Studio since October, where it keeps attributes.
+Then you make the change. Rename in VS Code is free for everyone, with no limits, and it handles Laravel better than before. Visual Studio's rename covers names in quotes and references inside grouped `use` statements. If a field should have been a constructor property all along, promoting it is a code action in both editors, and Visual Studio keeps the attributes.
 
 ## It speaks your framework
 
@@ -132,13 +132,11 @@ You set a breakpoint, Xdebug stops on it, and the question is what `$request` an
 
 ![Debug adornments in VS Code: values such as $request and $key shown inline beside the lines of a Laravel method while stopped in the debugger](https://docs.devsense.com/vscode/debug/img/debug-php-inlines.png)
 
-This year VS Code started showing a function's return value after Step Out, displaying Xdebug virtual exceptions with clickable stack traces (Xdebug 3.5 and later), and warning when a server path matches no `pathMapping` rule. It debugs in Docker, over WSL, SSH or a container, and Visual Studio brings Watch, Autos, Locals, the Immediate Window and DataTips.
+You step out of a function and, this year, you see what it returned. An Xdebug virtual exception shows up with a clickable stack trace (Xdebug 3.5 and later). If the path on the server matches none of your `pathMapping` rules, you get a warning. The same debugging works in Docker, over WSL, SSH or in a container. Visual Studio gives you Watch, Autos, Locals, the Immediate Window and DataTips.
 
-Tests live in the same loop. VS Code's Test Explorer runs, debugs, profiles and measures coverage for PHPUnit, ParaTest and Pest; Visual Studio organizes PHPUnit tests by project, group or suite from `phpunit.xml`. In 2026 completion arrived inside `#[DataProvider()]` in both editors, and in VS Code for Pest's high-order tests.
+A test fails. In VS Code you run it from the Test Explorer, and if the failure is not obvious you debug that same test. It works for PHPUnit, ParaTest and Pest, and completion now works inside `#[DataProvider()]` in both editors. Visual Studio groups PHPUnit tests by project, group or suite, as `phpunit.xml` defines them.
 
-When something is slow, profile it. VS Code shows call times, callers and callees, and highlights hot paths in the editor, and you can profile a test run. Visual Studio has a profiling window with a timeline, call graph and memory allocations.
-
-Composer sits next to all this. In projects such as Drupal, packages outside `vendor` used to be indexed twice; since January they aren't, which saves memory and CPU. In VS Code, `composer.json` completes package names and versions from Packagist. In Visual Studio, a dependencies tree under the project's Dependencies node lets you inspect, update or remove packages.
+Then a page turns out to be slow. VS Code can profile a test run and shows call times, callers and callees, with the hot paths highlighted in the editor. Visual Studio has a profiling window with a timeline, a call graph and memory allocations.
 
 Docs: [debugging in VS Code][d-debug], [Test Explorer][d-test], [profiling][d-profile].
 
@@ -146,13 +144,11 @@ Docs: [debugging in VS Code][d-debug], [Test Explorer][d-test], [profiling][d-pr
 
 Ask an agent which methods call `calculateTotal()`, which classes implement `PaymentGateway`, or where a route named `checkout` is used, and it reads files and guesses. In a large codebase, guessing is where the wrong answers come from.
 
-Your agent still does its own job, writing and changing code. What changes is how it finds its footing. Since September, PHP Tools for VS Code includes an MCP server, so instead of opening a dozen files to see which class a call lands on, an agent such as Claude can ask once. The server exposes the language server's understanding of your project as tools, skills and context: symbols and where they are, references, call analysis, and the problems in a file. The answers come from the analysis you already use in the editor, not from reading files and guessing.
+Your agent still does its own job, writing and changing code. What changes is how it finds its footing. Since September, PHP Tools for VS Code includes an MCP server, so instead of opening a dozen files to see which class a call lands on, an agent such as Claude can ask once. It can ask about symbols and where they are, about references, about call analysis, and about the problems in a file. The answers come from the analysis you already use in the editor, not from reading files and guessing.
 
-![VS Code tool approvals listing the seven tools of the PHP Language Server MCP server](imgs/php-tools-2026/mcp-tools-2026.png)
+![VS Code tool approvals listing the PHP Language Server MCP tools](imgs/php-tools-2026/mcp-tools-2026.png)
 
-The server gives the agent seven tools in all.
-
-It works in VS Code and in editors built on it that support MCP server extensions, such as Cursor, Windsurf and Trae, and you can wire it into Antigravity by hand. In October, Codex compatibility and more tools followed. If you would rather not confirm every call, you can let agents run the tools without approval, and the server has settings to switch it on or off and to change its port.
+It works in VS Code and in editors built on it that support MCP server extensions, such as Cursor, Windsurf and Trae, and you can wire it into Antigravity by hand. In October, Codex compatibility followed. If you would rather not confirm every call, you can let agents run the tools without approval, and the server has settings to switch it on or off and to change its port.
 
 Other editors get the same thing through `devsense-php-ls`, the standalone language server, which includes the MCP server, and a standalone `devsense-php-mcp` is available as well.
 
@@ -164,7 +160,7 @@ You probably don't live in one editor. PHP Tools is built on a shared language-s
 
 Visual Studio, Community edition included, has its own extension, and so does VS Code, which also runs in its forks, Cursor, VSCodium and Google Antigravity, and in the browser on vscode.dev and github.dev with some limits. Zed, Neovim and Sublime Text each have a documented setup, and Premium features need a license key there. Any other editor that speaks LSP can use `devsense-php-ls`, and `phpy` analyzes and formats PHP files from a terminal.
 
-Visual Studio 2022 and 2026 are supported, and most of this year's improvements reached Visual Studio 2019 as well. On Alpine and other musl-based Linux, the VS Code installer works again and `devsense-php-ls` supports linux-musl.
+Visual Studio 2022 and 2026 are supported, and most of this year's improvements reached Visual Studio 2019 as well. In projects such as Drupal, packages outside `vendor` are no longer indexed twice, which saves memory and CPU. On Alpine and other musl-based Linux, the VS Code installer works again and `devsense-php-ls` supports linux-musl.
 
 Since November, the VS Code interface speaks Czech, German, Spanish, Japanese and Chinese. And on the language side, PHP Tools supports PHP 8.5 and 8.6 syntax, from the pipe operator and the `(void)` cast to partial function application; in VS Code, the default language level is now 8.6.
 
