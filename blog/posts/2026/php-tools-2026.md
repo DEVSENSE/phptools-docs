@@ -18,11 +18,11 @@ categories:
 
 # PHP Tools in 2026: The PHP IDE in Your Editor and AI Agent
 
-You type `$order->` and the list shows the methods of the object you are actually holding. You point at a symbol and see what it is and where it comes from. A call with a missing argument is underlined before you save. That is what a PHP editor should do, and it is what PHP Tools by DEVSENSE does in Visual Studio, VS Code and other editors.
+PHP Tools by DEVSENSE brings a complete PHP IDE into the editor and the AI agent you already use: IntelliSense, code analysis, refactoring, debugging, testing, profiling, Composer integration and an MCP server for AI agents work together across Visual Studio, VS Code and other editors, or even CLI.
 
-It reads your code the way PHP does: types, frameworks and the whole workspace, not just the open file. Completion, navigation, refactoring, diagnostics, formatting, debugging, testing and profiling all build on that understanding. And this year, your AI agent will use the same understanding through MCP.
+The result is not a collection of isolated pieces, but a continuous part of the way you write, review and maintain code. PHP Tools understands PHP types, conventions, frameworks and the whole workspace—not only the file in front of you - and its formatting goes with you too, from formatting as you type and formatting a selection to cleaning up PHP inside Blade and Twig templates.
 
-This post walks through what that looks like in practice, from the first completion to the debugger and the agent beside you, and closes with what shipped in 2026, month by month.
+This post shows those capabilities, fast local AI suggestions, debugging, and an agent beside you.
 
 <!-- more -->
 
@@ -30,7 +30,7 @@ This post walks through what that looks like in practice, from the first complet
 
 ## It knows what your code means
 
-You type `$request->` and an editor without types offers every method it has ever heard of. What you wanted was the list for the object you are actually holding. PHP Tools indexes the whole workspace and infers the type of every expression, return value, property and local variable as you type, so the list contains what that variable can really be.
+You type `$request->` and the editor understands how the underlying framework constructs your application. PHP Tools indexes the whole workspace and infers the type based on annotations, conventions, PHP manual notes, or return values, as you type, so the list contains what that variable can really be.
 
 It keeps following types through the places where PHP hides them. Take a factory that returns whatever class you hand it:
 
@@ -49,11 +49,11 @@ $gateway = make(StripeGateway::class);
 
 Type `$gateway->` on the next line and the list shows `StripeGateway`'s members, not a bare `object`'s. PHPDoc generics and most PHPStan and Psalm annotations feed the same inference. This year VS Code got more than a hundred improvements to generics and Laravel, covering models, factories and `class-string<>`. It also infers closure parameters in `array_map()` and `array_filter()`, and it uses the known users of a trait when it types code inside one.
 
-A correct list can still be a long one, so order matters too. Starred Suggestions, new this year in both editors, puts a star on the members you are most likely to want and moves them to the top. After `->`, `?->` or `::`, a model running on your own machine picks the top five, and no code leaves your computer.
+A correct list can still be a long one, so order matters too. **Starred Suggestions**, new this year in both editors, puts a star on the members you are most likely to want and moves them to the top. After `->`, `?->` or `::`, a model running on your own machine picks the top five, and no code leaves your computer.
 
 ![A completion list in VS Code for a Drupal query chain: execute is marked with a star and ranked first, with its documentation beside the list](https://docs.devsense.com/vscode/imgs/completionlist-star.png)
 
-IntelliPHP, trained on PHP code and local as well, goes from short completions to whole lines. Completion itself was rebuilt for multi-core CPUs in both editors, and in Visual Studio the list now appears almost instantly, most visibly in large projects. And when you can't remember where a class lives, type `\` and PHP Tools lists everything under that namespace and inserts the fully qualified name.
+IntelliPHP, trained on PHP code and running local as well, goes from short completions to whole lines. Completion itself was rebuilt for multi-core CPUs in both editors, and in Visual Studio the list now appears almost instantly, most visibly in large projects. And when you can't remember where a class lives, type `\` and PHP Tools lists everything under that namespace and inserts the fully qualified name.
 
 Docs: [completion][d-completion], [tooltips][d-tooltips], [PHPDoc][d-phpdoc].
 
@@ -93,7 +93,7 @@ In a Laravel Blade view, type `<x-` and your components appear, with their attri
 
 ![Blade component completion in VS Code: typing x- in a Blade view lists the available components, such as x-dynamic-component and x-filament-actions](https://docs.devsense.com/vscode/imgs/blade-components.gif)
 
-This year VS Code learned Folio route names and route parameters, and Blade's kebab-case and shorthand component attributes. In Visual Studio the work went into Eloquent: relationship properties, generic relationship types, factories and view types, plus the right types from `resolve()`, `App::makeWith()` and `Request::user()`.
+This year VS Code learned Folio route names and route parameters, and Blade's kebab-case and shorthand component attributes. In Visual Studio the work went into Eloquent: relationship properties, generic relationship types, factories and view types, plus the right types from `resolve()`, `App::makeWith()` and `Request::user()`. And more!
 
 Symfony support came to VS Code late in the year. `services.yaml` completes services, and translation ids complete, navigate and preview in English. Attribute routes are navigable, and service and route parameters complete as well. Doctrine's magic finders complete their property names, and `mappedBy` values are navigable.
 
@@ -105,18 +105,20 @@ Docs: [Laravel][d-laravel], [WordPress][d-wordpress].
 
 ## Formatting your team agrees on
 
-Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools respects `settings.json`, `.editorconfig` and IntelliJ's `ij_php_*` directives, so the whole team can share one style. The presets are free: PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others. Run the formatter on save, on paste or as you type `;` and `}`.
+Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools respects `settings.json`, `.editorconfig` and IntelliJ's `ij_php_*` directives, so the whole team can share one style. The **CodeStyle** presets make it easy to setup: PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others. Run the formatter [on save](https://docs.devsense.com/vscode/formatting/?h=formatOnSave#triggering-format), on paste or as you type `;` and `}`.
 
 ![Format Selection in VS Code on mixed PHP and HTML: the selected lines get HTML nesting and PHP spacing fixed, the lines outside the selection stay as they are](imgs/php-tools-2026/format-selection-2026.png)
 
-This year, the PHP Tools language server and the VS Code extension got a new formatter. It changes only what it needs to and never changes what your code does. It also formats the HTML, CSS and JavaScript inside `.php`, Blade and Twig files, and Format Selection works in those mixed files. Seven new settings cover things such as the casing of keywords, magic constants and casts. And when you have a hand-aligned table you'd rather keep, fence it off:
+This year, the PHP Tools language server and the VS Code extension got a new formatter. It's super fast, it has over 100 formatting settings, it works anywhere, and it allows you to format selection or on type even if the rest of your code is broken.
+
+It also formats the HTML, CSS and JavaScript inside `.php`, Blade and Twig files, and Format Selection works in those mixed files. New settings cover things such as the casing of keywords, magic constants and casts. And when you have a hand-aligned or generated code fragments you'd rather keep, fence it off:
 
 ```php
 // @formatter:off
 $matrix = [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1],
+    [ 12,  0,  0 ],
+    [  0, 13,  0 ],
+    [  0,  0, 14 ],
 ];
 // @formatter:on
 ```
