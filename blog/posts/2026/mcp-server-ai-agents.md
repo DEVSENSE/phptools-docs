@@ -35,11 +35,12 @@ In this guide you'll learn how to enable the MCP server and connect it to your A
 ## Requirements
 
 - PHP Tools for Visual Studio Code version `1.74` or later.
-- A VS Code-based editor that supports the `contributes.mcpServerDefinitionProviders` extension point, such as VS Code, Cursor, Windsurf, or Trae.
+- A VS Code-based editor that supports the `contributes.mcpServerDefinitionProviders` extension point, such as **VS Code**, **Cursor**, **Windsurf**, or **Trae**.
+- Other editors that support MCP directly (**Antigravity**) can be configured using the `"php.mcp.serverPort"` setting and `mcp.json` config file. [See docs](https://docs.devsense.com/vscode/ai/mcp/#mcp-settings).
 
-## Step 1: Enable the MCP Server in PHP Tools
+## Step 1: Approve the MCP Tools in PHP Tools
 
-The MCP server runs inside the PHP Tools language server process. You only need to tell your editor which tool approvals to allow.
+The MCP server runs inside the PHP Tools language server process already. You only need to tell your editor that you approve it to use. Without it, the agent may ask you for approval every time, or it may not use the tools at all.
 
 1. Open the **Command Palette** (`F1` or `Ctrl+Shift+P` / `Cmd+Shift+P`).
 2. Search for and run **`Chat: Manage Tool Approval`**.
@@ -52,7 +53,7 @@ The MCP server runs inside the PHP Tools language server process. You only need 
 
 ## Step 2: Connect Your AI Editor
 
-Once tool approval is configured, PHP Tools advertises itself as an MCP server to your editor. In editors like Cursor and Windsurf, the PHP Tools server appears automatically in the list of available MCP servers once you open a PHP workspace.
+Once tool approval is configured, PHP Tools advertises itself as an MCP server to your editor. In editors like VSCode, Cursor and Windsurf, the PHP Tools server appears automatically in the list of available MCP servers once you open a PHP workspace.
 
 If your editor requires manual configuration, add PHP Tools as an MCP server using the stdio transport provided by the language server. Refer to your editor's MCP documentation for the exact UI.
 

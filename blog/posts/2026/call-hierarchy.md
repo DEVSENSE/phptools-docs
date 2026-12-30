@@ -43,6 +43,12 @@ From there you can navigate to any caller or callee by double-clicking an entry,
 
 ## When to Use It
 
+### Automatically by your AI Agent
+
+Your AI agent needs this information; it is very common it searches through your code base and pre-cached indexes, scrapes the source code over and over, just to get this information. When the PHP Tools for VS Code extension is installed, the AT agent (Copilot, and others MCP-capable) uses the integrated skill and asks for this information directly.
+
+See [MCP Server](https://docs.devsense.com/vscode/ai/mcp/) for details.
+
 ### Before Renaming a Method
 
 Renaming a method is safe only if you know every place that calls it. Call Hierarchy lists all callers up front, so you can rename with confidence instead of hunting through the project and hoping you didn't miss anything.
