@@ -46,13 +46,13 @@ function make(string $class): object
 $gateway = make(StripeGateway::class);
 ```
 
-Type `$gateway->` on the next line and the list shows `StripeGateway`'s members, not a bare `object`'s. PHPDoc generics and most PHPStan and Psalm annotations feed the same inference. This year VS Code got more than a hundred improvements to generics and Laravel, covering models, factories and `class-string<>`. Since October it also infers closure parameters in `array_map()` and `array_filter()`, and it uses the known users of a trait when it types code inside one.
+Type `$gateway->` on the next line and the list shows `StripeGateway`'s members, not a bare `object`'s. PHPDoc generics and most PHPStan and Psalm annotations feed the same inference. This year VS Code got more than a hundred improvements to generics and Laravel, covering models, factories and `class-string<>`. It also infers closure parameters in `array_map()` and `array_filter()`, and it uses the known users of a trait when it types code inside one.
 
 A correct list can still be a long one, so order matters too. Starred Suggestions, new this year in both editors, puts a star on the members you are most likely to want and moves them to the top. After `->`, `?->` or `::`, a model running on your own machine picks the top five, and no code leaves your computer.
 
 ![A completion list in VS Code for a Drupal query chain: execute is marked with a star and ranked first, with its documentation beside the list](https://docs.devsense.com/vscode/imgs/completionlist-star.png)
 
-IntelliPHP, trained on PHP code and local as well, goes from short completions to whole lines. Completion itself was rebuilt for multi-core CPUs in August, in both editors, and in Visual Studio the list now appears almost instantly, most visibly in large projects. And when you can't remember where a class lives, type `\` and PHP Tools lists everything under that namespace and inserts the fully qualified name.
+IntelliPHP, trained on PHP code and local as well, goes from short completions to whole lines. Completion itself was rebuilt for multi-core CPUs in both editors, and in Visual Studio the list now appears almost instantly, most visibly in large projects. And when you can't remember where a class lives, type `\` and PHP Tools lists everything under that namespace and inserts the fully qualified name.
 
 Docs: [completion][d-completion], [tooltips][d-tooltips], [PHPDoc][d-phpdoc].
 
@@ -66,7 +66,7 @@ $total = fn(int $a, int $b): int => $a + $b;
 echo $total(1);
 ```
 
-Parameter validation for closures and indirect calls, as in `$total(1)` above, arrived in January in VS Code and in April in Visual Studio. Since November, VS Code also checks for conditions that always evaluate to false. Code that can never run is now dimmed as a whole block, in both editors, and VS Code dims unused class methods, constants and properties too. In Visual Studio, new checks cover callable syntax and calls through `__invoke()`.
+Both editors now validate the parameters of closures and indirect calls, so `$total(1)` above is flagged as you type it. VS Code also notices conditions that always evaluate to false. Code that can never run is dimmed as a whole block, in both editors, and VS Code dims unused class methods, constants and properties too. Visual Studio checks callable syntax and calls through `__invoke()`.
 
 The checks reach into the corners where PHP makes mistakes easy. A callback passed as a string, for example, is validated in VS Code. And analysis survives code that doesn't parse yet: an error-tolerant parser, improved in both editors this year, keeps IntelliSense and diagnostics running while you are mid-edit.
 
@@ -100,15 +100,15 @@ This year VS Code learned Folio route names and route parameters, and Blade's ke
 
 Symfony support came to VS Code late in the year. `services.yaml` completes services, and translation ids complete, navigate and preview in English. Attribute routes are navigable, and service and route parameters complete as well. Doctrine's magic finders complete their property names, and `mappedBy` values are navigable.
 
-WordPress developers get hook names with their documentation as they type `add_filter(`, navigation and references for hooks, and completion for your own actions and filters, without WordPress core in the workspace. VS Code has had this since spring; Visual Studio added hook discovery and navigation in the September update.
+WordPress developers get hook names with their documentation as they type `add_filter(`, navigation and references for hooks, and completion for your own actions and filters, without WordPress core in the workspace. Visual Studio discovers and navigates hooks as well.
 
-Visual Studio already highlights, validates and completes Twig. In December VS Code got it too: highlighting, comments, brackets, folding, basic diagnostics and experimental variable completion in `.twig` files. In Symfony projects, Twig template parameters complete too.
+Visual Studio already highlights, validates and completes Twig. This year VS Code got it too: highlighting, comments, brackets, folding, basic diagnostics and experimental variable completion in `.twig` files. In Symfony projects, Twig template parameters complete too.
 
 Docs: [Laravel][d-laravel], [WordPress][d-wordpress].
 
 ## Formatting your team agrees on
 
-Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools reads `.editorconfig`, which in VS Code takes priority over `settings.json`. Since August both editors also understand IntelliJ's `ij_php_*` directives, so one team file can drive both. The presets are free: PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others. Run the formatter on save, on paste or as you type `;` and `}`. In VS Code it wraps attributes the PSR-12 way by default.
+Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools reads `.editorconfig`, which in VS Code takes priority over `settings.json`. Both editors also understand IntelliJ's `ij_php_*` directives, so one team file can drive both. The presets are free: PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others. Run the formatter on save, on paste or as you type `;` and `}`. In VS Code it wraps attributes the PSR-12 way by default.
 
 ![Format Document on a fibb() function in VS Code: before, uneven spacing; after, normalized spacing and braces](https://docs.devsense.com/vscode/imgs/format-document.gif)
 
@@ -136,7 +136,7 @@ You step out of a function and, this year, you see what it returned. An Xdebug v
 
 A test fails. In VS Code you run it from the Test Explorer, and if the failure is not obvious you debug that same test. It works for PHPUnit, ParaTest and Pest. Visual Studio groups PHPUnit tests by project, group or suite, as `phpunit.xml` defines them.
 
-Then a request turns out to be slow. In VS Code you start it from a launch profile in Profiling Mode and open the result: call times, callers and callees, with the hot paths highlighted in the editor. You can profile a test run the same way. Visual Studio has a profiling window with a timeline, a call graph and memory allocations.
+Then a request turns out to be slow. In VS Code you start it from a launch profile in Profiling Mode and open the result: call times, callers and callees, with the hot paths highlighted in the editor. You can also profile a test run from the Test Explorer. Visual Studio has a profiling window with a timeline, a call graph and memory allocations.
 
 Docs: [debugging in VS Code][d-debug], [Test Explorer][d-test], [profiling][d-profile].
 
