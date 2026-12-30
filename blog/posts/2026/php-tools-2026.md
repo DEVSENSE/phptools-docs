@@ -110,7 +110,7 @@ Docs: [Laravel][d-laravel], [WordPress][d-wordpress].
 
 Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools reads `.editorconfig`, which in VS Code takes priority over `settings.json`. Both editors also understand IntelliJ's `ij_php_*` directives, so one team file can drive both. The presets are free: PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others. Run the formatter on save, on paste or as you type `;` and `}`. In VS Code it wraps attributes the PSR-12 way by default.
 
-![Format Document on a fibb() function in VS Code: before, uneven spacing; after, normalized spacing and braces](https://docs.devsense.com/vscode/imgs/format-document.gif)
+![Format Selection in VS Code on mixed PHP and HTML: the selected lines get HTML nesting and PHP spacing fixed, the lines outside the selection stay as they are](imgs/php-tools-2026/format-selection-2026.png)
 
 VS Code has a new formatter this year. It changes only what it needs to and never changes what your code does. It also formats the HTML, CSS and JavaScript inside `.php`, Blade and Twig files, and Format Selection works in those mixed files. Seven new settings cover things such as the casing of keywords, magic constants and casts. And when you have a hand-aligned table you'd rather keep, fence it off:
 
