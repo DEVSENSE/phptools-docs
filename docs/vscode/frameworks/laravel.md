@@ -5,8 +5,6 @@ Description: Using Laravel in PHP extension for Visual Studio Code
 
 # Laravel
 
-> Requires PHP Tools for Visual Studio Code version `>= 1.55`.
-
 Laravel support is built into PHP Tools for Visual Studio Code. The editor provides additional code completion, navigation, syntax highlighting, a `.blade.php` editor, a Laravel code formatting style, and debugging using the built-in server.
 
 ## Blade Templating
@@ -19,7 +17,7 @@ The editor for `blade.php` files is extended with PHP syntax support, code foldi
 
 The formatter is built-in and provides code formatting for HTML, CSS, JS, and PHP, and the structure of Blade file. Use `Format Document` editor command.
 
-The configuration respects configurations of PHP, HTML, JS, CSS settings in VSCode respectively, and no additional setting is needed.
+The configuration respects the PHP, HTML, JS, and CSS settings in VS Code respectively, and no additional setting is needed.
 
 ### Smart Braces Completion
 
@@ -127,7 +125,7 @@ Eloquent query builder has full code completion including extensive generic type
 
 Code completion provides local-scoped functions out of the box, and `where` functions for model columns, without additional annotation or configuration needed.
 
-![eloquent where clausule](img/eloquent-where-function.png)
+![eloquent where clause](img/eloquent-where-function.png)
 
 **Eloquent model table columns** are resolved from (what's defined first):
 
@@ -155,6 +153,10 @@ Named routes are identified within `/routes/` directory. Route name and the rout
 
 ![route parameter completion](img/route-completion.gif)
 
+### Laravel Folio
+
+Laravel Folio is Laravel's page-based router: routes and their parameters are defined by Blade templates and their path. Route names and route parameters for Folio pages are suggested in `route()` and related functions together with detailed tool-tips, just like routes defined in `/routes/`.
+
 ## Laravel Idea `ide.json` Support
 
 > Since `1.56`
@@ -165,11 +167,11 @@ Additional code completions, blade directives, and blade components defined with
 
 ## Debugging using Built-in Server
 
-> Please see [debugging overview](../debug/index.md) for configuring PHP and [Xdebug](https://xdebug.org/) binaries first. Note, you don't need additional VSCode extensions.
+> Please see [debugging overview](../debug/index.md) for configuring PHP and [Xdebug](https://xdebug.org/) binaries first. Note that you don't need additional VS Code extensions.
 
 ### Without Launch Profile
 
-Without `.vscode/launch.json` launch file, simply press `F5` (Run / Start Debugging) with any opened `.php` file. VSCode will popup the following pre-configured profiles which initiate built-in Web Server with debugging enabled for the Laravel application.
+Without `.vscode/launch.json` launch file, simply press `F5` (Run / Start Debugging) with any opened `.php` file. VS Code will show the following pre-configured profiles which initiate the built-in web server with debugging enabled for the Laravel application.
 
 ![laravel debug](img/default-start-configurations.png)
 

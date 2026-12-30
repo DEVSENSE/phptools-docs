@@ -15,6 +15,12 @@ The top 5 most probable members are automatically sorted to the very top of the 
 
 Because the prediction model runs entirely on your local machine, there is zero network latency, and your code never leaves your computer.
 
+## Availability
+
+Starred Suggestions is available in [PHP Tools for Visual Studio Code](../index.md) and in the other editors that use the PHP Tools language server with a license key: [Zed](../../other/zed/index.md), [Neovim](../../other/neovim/index.md) and [Sublime Text](../../other/sublime/index.md).
+
+## Settings
+
 This behavior is enabled by default and can be disabled using the following setting:
 
 ```json
