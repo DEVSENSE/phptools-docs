@@ -18,214 +18,172 @@ categories:
 
 # The PHP IDE in Your Editor, and in Your AI Agent: PHP Tools in 2026
 
-Your AI agent can read every file in your PHP project, but it has to guess which `PaymentGateway::charge()` a call actually resolves to. You want more than a guess from your own tools too: a debugger, a profiler, Composer and a formatter that matches your team's style, in the editor you already use, without switching IDEs or learning a new one.
+Your AI agent can read every file in your PHP project, and it still has to guess which `PaymentGateway::charge()` a call resolves to. It sees text. Which classes implement the interface, which methods call each other, how the application is wired together: it has to work all of that out from raw files.
 
-PHP Tools by DEVSENSE is that toolset: IntelliSense, code analysis, refactoring, formatting, debugging, testing, profiling and Composer, in Visual Studio, Visual Studio Code and any editor that speaks LSP. In 2026 your AI agent got the same language server through MCP, so it can ask instead of guess. A new formatter changes only what it needs to. And code completion got faster on multi-core CPUs.
+You know the feeling from the human side. In a project that has outgrown anyone's memory, you stop trusting your own guess about which `save()` this is, and you go and check.
+
+PHP Tools by DEVSENSE exists to make that check unnecessary. It reads your code the way PHP does: types, frameworks, the whole workspace, not just the file in front of you. In 2026 that understanding got faster and deeper, and agents can now ask for it directly. The rest of this post walks through what that looks like in practice, from the first completion to the agent beside you, and closes with what shipped, month by month.
 
 <!-- more -->
 
-## One engine, every editor
+## It knows what your code means
 
-PHP Tools is built on a shared language-server architecture, so the same core PHP analysis serves each editor ([PHP 8.6 post](php-8-6-pfa-visualstudio.md)). Features differ by editor, and the sections below say which is which. [PHP Tools for Visual Studio](https://docs.devsense.com/vs/) comes with a Community edition. [PHP Tools for Visual Studio Code](https://docs.devsense.com/vscode/) also runs in Cursor, VSCodium and Google Antigravity, and in the browser on vscode.dev and github.dev with some limits. Zed, Neovim and Sublime Text each have a [documented setup](https://docs.devsense.com/other/), and Premium features need a license key there.
+You type `$request->` and an editor without types offers every method it has ever heard of. What you wanted was the list for the object you are actually holding. PHP Tools indexes the whole workspace and infers the type of every expression, return value, property and local variable as you type, so the list contains what that variable can really be.
 
-For any other editor that speaks LSP, there is `devsense-php-ls`, the standalone language server on npm, and `phpy` analyzes and formats PHP files from a terminal. The MCP server is built into the VS Code extension and into `devsense-php-ls`.
+It keeps following types through the places where PHP hides them. Take a factory that returns whatever class you hand it:
 
-Since November, the VS Code interface also speaks Czech, German, Spanish, Japanese and Chinese. Some features are free, such as the code style presets and, in VS Code, rename. Others, such as whole-workspace analysis, Starred Suggestions and the customizable formatter, are Premium, and a free 30-day trial unlocks all Premium features in both Visual Studio and VS Code.
+```php
+/**
+ * @template T of object
+ * @param class-string<T> $class
+ * @return T
+ */
+function make(string $class): object
+{
+    return new $class();
+}
 
-## Write and understand code
+$gateway = make(StripeGateway::class);
+```
 
-### IntelliSense
+Type `$gateway->` on the next line and the list shows `StripeGateway`'s members, not a bare `object`'s. PHPDoc generics and conditional types, most PHPStan and Psalm annotations, `@mixin` and `.phpstorm.meta.php` feed the same inference. This year VS Code got more than a hundred improvements to generics and Laravel, covering models, factories and `class-string<>`. Since October it also infers closure parameters in `array_map()` and `array_filter()`, and it uses the known users of a trait when it types code inside one.
 
-Type `$request->` and the list should show what that variable can be, not every member in the workspace. PHP Tools gets there by indexing the whole workspace and inferring expression, return, property and local variable types as you type. It also reads PHPDoc generics and conditional types, most PHPStan and Psalm annotations, `@mixin` and `.phpstorm.meta.php`.
+A correct list can still be a long one, so order matters too. Starred Suggestions, new this year in both editors, puts a star on the members you are most likely to want and moves them to the top. After `->`, `?->` or `::`, a model running on your own machine picks the top five, and no code leaves your computer.
 
 ![A completion list in VS Code for a Drupal query chain: execute is marked with a star and ranked first, with its documentation beside the list](https://docs.devsense.com/vscode/imgs/completionlist-star.png)
 
-Each entry shows its namespace, parameters and deprecation. Typing `(` or `,` brings up signature help with overloads, also for constructors, and tooltips link built-in functions to the PHP manual. Inlay hints name parameters in both editors, and auto-import adds the `use` line for you.
+IntelliPHP, trained on PHP code and local as well, goes from short completions to whole lines. Completion itself was rebuilt for multi-core CPUs in August, in both editors, and in Visual Studio the list now appears almost instantly, most visibly in large projects. And when you can't remember where a class lives, type `\` and PHP Tools lists everything under that namespace and inserts the fully qualified name.
 
-This year, [Starred Suggestions][p06] began putting the most likely members first, in VS Code and in [Visual Studio][vs89]. Typing `\` now lists everything under a namespace and inserts the fully qualified name, and completion is faster on multi-core CPUs in both editors ([VS Code][p09], [Visual Studio][vs90]). VS Code also got more than a hundred generics and Laravel improvements ([changelog][cl]).
+Docs: [completion][d-completion], [tooltips][d-tooltips], [PHPDoc][d-phpdoc].
 
-Learn more: [completion](https://docs.devsense.com/vscode/editor/completion), [tooltips](https://docs.devsense.com/vscode/editor/tooltips), [PHPDoc](https://docs.devsense.com/vscode/editor/phpdoc)
+## Mistakes, before you run them
 
-### Code analysis
+Most production bugs are not clever. A closure gets called with one argument too few. A branch can never run because the condition above it already ruled it out. PHP Tools builds an index of everything in the workspace, infers variable types and runs its checks incrementally while you type, so you see these before you run anything.
 
-A wrong argument type, a missing mandatory argument, a return value that does not match: you should see each one as you type, not at runtime. PHP Tools indexes the workspace, infers types and re-runs diagnostics incrementally, and every problem comes with a diagnostic code. The Visual Studio documentation adds that constructs your project's PHP version does not have are reported as errors.
+```php
+$total = fn(int $a, int $b): int => $a + $b;
+
+echo $total(1);
+```
+
+Parameter validation for closures and indirect calls, as in `$total(1)` above, arrived in January in VS Code and in April in Visual Studio. Since November, VS Code also checks for conditions that always evaluate to false. Code that can never run is now dimmed as a whole block, in both editors, and VS Code dims unused class methods, constants and properties too. In Visual Studio, new checks cover callable syntax and calls through `__invoke()`.
+
+The checks keep getting more specific. Since June, VS Code validates string callbacks, checks the visibility of properties you set from outside a class, and underlines the exact line of a badly indented HEREDOC. Since October it also reports generic type mismatches and deprecated constants and enums. Analysis survives code that doesn't parse yet, too: an error-tolerant parser, improved in both editors this year, keeps IntelliSense and diagnostics running while you are mid-edit.
 
 ![The VS Code Problems window listing PHP diagnostics, such as PHP0413 unknown class and PHP0433 case label already handled, in a WordPress project](https://docs.devsense.com/vscode/imgs/problems-window.png)
 
-Opened files are analysed by default. In VS Code, Premium extends that to the entire workspace, without `vendor`. When a rule does not suit your project, VS Code lets you suppress a diagnostic or change its severity through `.editorconfig`, settings or PHPDoc tags.
+VS Code analyses the files you have open by default; checking the entire workspace is a Premium feature. Visual Studio reports constructs that don't exist in your project's PHP version as errors. And when a diagnostic doesn't suit your codebase, you can change its severity or suppress it in `.editorconfig`, `settings.json` or a PHPDoc tag.
 
-This year, VS Code started dimming unused class methods, constants and properties, and flagging conditions that are always `false` ([changelog][cl]). Both editors now validate the parameters of closures and indirect calls ([VS Code][p03], [Visual Studio][vs89]), and Visual Studio highlights whole unreachable blocks ([October][vs91]).
+Docs: [problems in VS Code][d-problems], [code validation in Visual Studio][d-validation].
 
-Learn more: [Problems in VS Code](https://docs.devsense.com/vscode/problems/), [code validation in Visual Studio](https://docs.devsense.com/vs/code%20validation/code-validation), [diagnostic codes](https://docs.devsense.com/vs/code%20validation/diagnostics)
+## Find your way, then change it safely
 
-### Navigation
+Say you need to change a method that half the codebase touches. Before you rename anything, you want to know who uses it. Find All References answers that, and it has learned to read strings. Since June, VS Code finds a WordPress hook by its name wherever the name appears as a string. Since January, references, navigation and rename also follow strings such as `new ReflectionMethod(Order::class, 'refund')`. Visual Studio resolves names in strings as well: from April, Ctrl+Click on `"show"` goes to the method, and from October it navigates from string literals to the classes and methods they name.
 
-You open an unfamiliar class and need to know who uses it and what extends it. Go to Definition gets you to the source, and Find All References answers the first question: the screenshot shows 21 references to `site_id` in a WordPress project, grouped by file. CodeLens above classes, functions, properties and constants adds references, implementations, overrides and trait uses, in both editors.
+When a name can mean more than one thing, hover and navigation in VS Code now show every candidate, whether it comes from a stub, a helper or an overload. CodeLens above a constructor counts the `new` calls that reach it, and it now covers property hooks. In Visual Studio you can also navigate into Composer packages and PHAR archives.
 
 ![Find All References for site_id in a WordPress project: a peek view with 21 references grouped by file](https://docs.devsense.com/vscode/imgs/find-all-refs.gif)
 
-VS Code also has Go to Implementation, Open Symbol by Name, and incoming and outgoing call hierarchy and type hierarchy for classes, interfaces and traits from the context menu. Visual Studio offers Navigate To, Class View and the Navigation Bar, and lets you browse inside Composer packages and PHAR archives with IntelliSense.
+When you need the bigger picture, VS Code has two more views. Call Hierarchy, new in September, lists incoming and outgoing calls from the context menu. Type Hierarchy, new in March, walks classes, interfaces and traits.
 
-This year, call hierarchy ([September][p09]) and type hierarchy ([March][p03]) arrived in VS Code. In VS Code, references and navigation also reach string literals such as WordPress hook names ([June][p06]), and in Visual Studio, Ctrl+Click on `"show"` goes to the method it names ([April][vs89]).
+Then comes the change itself. Since August, rename in VS Code is free for everyone, with no limits, and it works better in Laravel. Visual Studio's rename now handles names in quotes and references inside grouped `use` statements. Promoting a field to a constructor property is a code action in VS Code since September, and in Visual Studio since October, where it keeps attributes. VS Code can also extract an interface, and offers a quick fix for symbols marked `#[Deprecated(replacement: ...)]`. The light bulb has learned small things too: add a missing parameter type hint, remove an unnecessary spread, replace `clone` with `clone with`, all in both editors, and implement abstract members, now properties included.
 
-Learn more: [navigation](https://docs.devsense.com/vscode/editor/navigation), [CodeLens](https://docs.devsense.com/vscode/editor/code-lens), [type hierarchy](https://docs.devsense.com/vscode/tools/type-hierarchy)
+## It speaks your framework
 
-### Refactoring and code actions
+Frameworks hide meaning in strings and conventions: a route name, a translation id, a hook name. An editor that only sees PHP has nothing to complete there. PHP Tools reads the conventions.
 
-Press `Ctrl+.` on a symbol and pick the fix: add the missing `use`, implement the abstract methods, or extract a block into a function. In VS Code, extract works for functions, constants and interfaces, with a preview, as in the animation where the new function is still called `myfunction`.
-
-![Extracting a block of code into a new function in VS Code, with the rename prompt for the new function name myfunction](https://docs.devsense.com/vscode/imgs/extract-function.gif)
-
-Rename Symbol works across the project and takes PHPDoc and dynamic constructs into account, with Rename with Preview in Visual Studio. Generators write getters and setters, PHPDoc blocks, missing abstract methods and properties, overrides and promoted constructor properties. VS Code documents 32 more quick fixes, such as short array syntax, null coalescing and the null-safe operator, and any action can be marked as auto-fix to apply on save.
-
-This year, rename in VS Code moved to the free tier without limits ([changelog][cl]). Promoting a field to a constructor property is new in VS Code ([September][p09]) and in Visual Studio ([October][vs91]), and both editors can simplify spread operators ([January][p01], [Visual Studio April][vs89]).
-
-Learn more: [code actions](https://docs.devsense.com/vscode/code%20actions/overview), [all actions](https://docs.devsense.com/vscode/code%20actions/list), [suggestions in Visual Studio](https://docs.devsense.com/vs/editor/suggestions)
-
-### Code formatting
-
-Pick PSR-12, Laravel, WordPress or Drupal, press `Shift+Alt+F`, and the file matches your team's style. The presets are free, PSR-12 is the default, and PSR-2, PER, Allman, K&R and Joomla are there too. In VS Code you can format a document or a selection, on type, on save and on paste, and `.editorconfig` is read first and wins over editor settings.
-
-![Format Document on a fibb() function in VS Code: before, uneven spacing; after, normalized spacing and braces](https://docs.devsense.com/vscode/imgs/format-document.gif)
-
-Customizing individual rules is Premium. Visual Studio formats HTML and PHP mixed in one file, and this year it started reading `.editorconfig` and IntelliJ IDEA formatting directives ([August][vs90]).
-
-VS Code also got a new formatter engine this year that changes only what it needs and never changes behaviour. It formats HTML, JavaScript and CSS in PHP, Blade and Twig files, supports Format Selection in mixed files and `@formatter:off`, and adds seven settings for the casing of keywords, type keywords, magic constants and casts, short cast names, and spacing inside cast parentheses and around type operators ([changelog][cl]).
-
-Learn more: [formatting](https://docs.devsense.com/vscode/formatting/), [code styles](https://docs.devsense.com/vscode/formatting/code-styles), [.editorconfig](https://docs.devsense.com/vscode/editor/editorconfig)
-
-### Templates and web languages
-
-Your templates deserve the same IntelliSense as your PHP. In a Blade view in VS Code, typing `x-` lists the available components, such as `x-dynamic-component` and `x-filament-actions`, and directive and view completion and navigation work as well, including Livewire actions. In Visual Studio, Blade gets highlighting, tooltips, completion and navigation, and no Laravel project is required.
+In a Laravel Blade view, type `<x-` and your components appear, with their attributes. Directives complete, the PHP inside them gets the full editor, and Livewire actions complete too, down to `View::layout()` and `title()`. Routes get the same treatment: controller actions complete, and Spatie's named routes are navigable. Laravel's `Storage::fake` and Pest's `actingAs()` are supported too.
 
 ![Blade component completion in VS Code: typing x- in a Blade view lists the available components, such as x-dynamic-component and x-filament-actions](https://docs.devsense.com/vscode/imgs/blade-components.gif)
 
-Visual Studio also covers Twig, with highlighting, syntax validation, tooltips, completion, navigation, outlining and split view, and Smarty, with highlighting, tooltips, completion and user extensions. Inside `.php` files, HTML, CSS and JavaScript work as they do in standalone files, and VS Code uses its built-in extensions for them.
+This year VS Code learned Folio route names and route parameters, and Blade's kebab-case and shorthand component attributes. In Visual Studio the work went into Eloquent: relationship properties, generic relationship types, factories and view types, plus the right types from `resolve()`, `App::makeWith()` and `Request::user()`.
 
-This year, VS Code gained Twig support: highlighting, comments, brackets, folding and basic diagnostics, plus experimental variable completion in `.twig` files ([changelog][cl]). Blade in VS Code now completes kebab-case component attributes and shorthand attributes.
+Symfony support came to VS Code late in the year. `services.yaml` completes services, and translation ids complete, navigate and preview in English. Attribute routes are navigable, and service and route parameters complete as well. Doctrine's magic finders complete their property names, and `mappedBy` values are navigable.
 
-Learn more: [Blade in VS Code](https://docs.devsense.com/vscode/frameworks/laravel), [Twig in Visual Studio](https://docs.devsense.com/vs/editor/twig), [HTML, CSS and JS](https://docs.devsense.com/vscode/editor/html-js-css)
+WordPress developers get hook names with their documentation as they type `add_filter(`, navigation and references for hooks, and completion for your own actions and filters, without WordPress core in the workspace. VS Code has had this since spring; Visual Studio added hook discovery and navigation in the September update.
 
-### Frameworks
+Visual Studio documents Twig support. In December VS Code got it too: highlighting, comments, brackets, folding, basic diagnostics and experimental variable completion in `.twig` files. In Symfony projects, Twig template parameters complete too.
 
-Laravel facades, WordPress hooks, CodeIgniter libraries: your framework has conventions that plain PHP analysis does not see. In VS Code, Laravel support covers view and component completion, Blade and Livewire, facades and services, Eloquent local scopes and queries, and Folio pages. For WordPress it completes hook names as you type `add_filter(`, with their documentation, and also hook callbacks, parameter inlay hints and the WordPress code style, without WordPress core in the workspace.
+Docs: [Laravel][d-laravel], [WordPress][d-wordpress].
 
-![add_filter() completion listing WordPress hook names such as add_blog_metadata, with the hook's documentation beside the list](https://docs.devsense.com/vscode/frameworks/img/wp-hook-completion.png)
+## Formatting your team agrees on
 
-Visual Studio has a Laravel project wizard, facades and real-time facades, Eloquent local scopes and `barryvdh/laravel-ide-helper` support. CodeIgniter 3 in VS Code gets library property and view name completion, and you can run, debug and profile the app; whole code base analysis is Premium.
+Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools reads `.editorconfig` (in VS Code it takes priority over `settings.json`), and since August both editors also understand IntelliJ's `ij_php_*` directives, so a team file can drive both. The presets, PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others, are free. Run the formatter on save, on paste or as you type `;` and `}`; in VS Code it wraps attributes the PSR-12 way by default, and Visual Studio's October update cleaned up blank lines around declarations with attributes and indentation in arrow functions and `match`.
 
-This year, VS Code started completing Symfony services and translation ids and navigating Doctrine magic finders and `mappedBy` ([changelog][cl]), and WordPress hook navigation and references arrived ([June][p06]). Visual Studio improved Eloquent relations, `Request::user()` and Laravel views ([October][vs91]). VS Code also completes Symfony service and route parameters.
+![Format Document on a fibb() function in VS Code: before, uneven spacing; after, normalized spacing and braces](https://docs.devsense.com/vscode/imgs/format-document.gif)
 
-Learn more: [Laravel](https://docs.devsense.com/vscode/frameworks/laravel), [WordPress](https://docs.devsense.com/vscode/frameworks/wordpress), [CodeIgniter 3](https://docs.devsense.com/vscode/frameworks/codeigniter3)
+VS Code has a new formatter this year. It changes only what it needs to and never changes what your code does. It also formats the HTML, CSS and JavaScript inside `.php`, Blade and Twig files, and Format Selection works in those mixed files. Seven new settings cover things such as the casing of keywords, magic constants and casts. And when you have a hand-aligned table you'd rather keep, fence it off:
 
-## Run, debug and measure
+```php
+// @formatter:off
+$matrix = [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+];
+// @formatter:on
+```
 
-### Debugging
+Docs: [formatting][d-formatting], [code styles][d-codestyles].
 
-You set a breakpoint, Xdebug stops on it, and the question is what `$request` and `$key` hold right now. In VS Code the values appear inline, next to the lines of the method that produced them. You can also read locals and superglobals, add watches, edit a variable, or evaluate code in the Debug Console.
+## When it runs: debug, test, measure
+
+You set a breakpoint, Xdebug stops on it, and the question is what `$request` and `$key` hold right now. In VS Code the values appear inline, next to the lines that produced them.
 
 ![Debug adornments in VS Code: values such as $request and $key shown inline beside the lines of a Laravel method while stopped in the debugger](https://docs.devsense.com/vscode/debug/img/debug-php-inlines.png)
 
-Breakpoints can be conditional, count hits or write a message to the Debug Console instead of stopping. You can break on exceptions, warnings, notices or errors, or only on uncaught exceptions, and mark non-user files to skip. VS Code also debugs in Docker, over WSL, SSH or Container, or through a DBGp proxy shared by several developers.
+This year VS Code started showing a function's return value after Step Out, displaying Xdebug virtual exceptions with clickable stack traces (Xdebug 3.5 and later), and warning when a server path matches no `pathMapping` rule. Breakpoints don't have to stop you: make them conditional, count hits, or log a message to the Debug Console and keep running. You can break on exceptions, warnings or notices, or only on uncaught exceptions. Launch profiles start the built-in server, run the current script in the console, or just listen for Xdebug. It debugs in Docker, over WSL, SSH or a container, and a DBGp proxy lets several developers share one machine. Visual Studio brings Watch, Autos, Locals, the Immediate Window and DataTips.
 
-This year, VS Code started showing function return values after Step Out, displaying Xdebug virtual exceptions with clickable stack traces, and warning when a server path matches no path mapping rule ([changelog][cl]). In Visual Studio, you get Watch, Autos, Locals, the Immediate Window and DataTips, and the PHP built-in server, IIS or IIS Express; that debugger needs a PHP Tools license.
+Tests live in the same loop. VS Code's Test Explorer runs, debugs, profiles and measures coverage for PHPUnit, ParaTest and Pest; Visual Studio organizes PHPUnit tests by project, group or suite from `phpunit.xml`. In 2026 completion arrived inside `#[DataProvider()]` in both editors, and in VS Code for Pest's high-order tests.
 
-Learn more: [debugging in VS Code](https://docs.devsense.com/vscode/debug/), [debugging in Visual Studio](https://docs.devsense.com/vs/debugging/), [Docker](https://docs.devsense.com/vscode/debug/docker)
+When something is slow, profile it. VS Code shows call times, callers and callees, and highlights hot paths in the editor, and you can profile a test run. Visual Studio has a profiling window with a timeline, call graph and memory allocations.
 
-### Testing
+Composer sits next to all this. In projects such as Drupal, packages outside `vendor` used to be indexed twice; since January they aren't, which saves memory and CPU. In VS Code, `composer.json` completes package names and versions from Packagist. In Visual Studio, a dependencies tree under the project's Dependencies node lets you inspect, update or remove packages.
 
-You want to run one test, debug it or profile it, without opening a terminal. In VS Code, the Test Explorer lists every PHPUnit, ParaTest and Pest test with status icons, and each test method gets Run Test and Debug Test right in the editor, also with a custom launch profile.
+Docs: [debugging in VS Code][d-debug], [Test Explorer][d-test], [profiling][d-profile].
 
-![The VS Code Testing view listing PHPUnit tests, and a test method's menu with Run Test, Debug Test and Reveal in Test Explorer](https://docs.devsense.com/vscode/imgs/test-explorer.gif)
+## Your AI agent, with a PHP brain
 
-Profiling a test shows call times and hot paths, also on a remote machine, and a Code Coverage panel shows coverage in the Explorer and in the source. Visual Studio has its own Test Explorer window, organised by project, group or suite from `phpunit.xml`. It runs or debugs all, selected or grouped tests, creates a test case from a template and profiles PHPUnit tests too.
+Ask an agent which methods call `calculateTotal()`, which classes implement `PaymentGateway`, or where a route named `checkout` is used, and it reads files and guesses. In a large codebase, guessing is where the wrong answers come from.
 
-This year, VS Code started completing Pest high-order tests and PHPUnit `#[DataProvider()]` arguments ([changelog][cl]). Visual Studio completes `#[DataProvider]` as well and discovers tests without namespaces more reliably ([October][vs91]).
+Your agent still does its own job, writing and changing code. What changes is how it finds its footing. Since September, PHP Tools for VS Code includes an MCP server, so instead of opening a dozen files to see which class a call lands on, an agent such as Claude can ask once. The server exposes the language server's understanding of your project as tools, skills and context: symbols and where they are, references, call analysis, and the problems in a file. The answers come from the analysis you already use in the editor, not from reading files and guessing.
 
-Learn more: [Test Explorer in VS Code](https://docs.devsense.com/vscode/test-explorer), [testing in Visual Studio](https://docs.devsense.com/vs/testing/test-explorer)
+It works in VS Code and in editors built on it that support MCP server extensions, such as Cursor, Windsurf and Trae, and you can wire it into Antigravity by hand. In October, Codex compatibility and more tools followed. If you would rather not confirm every call, you can let agents run the tools without approval, and the server has settings to switch it on or off and to change its port.
 
-### Profiling
+Other editors get the same thing through `devsense-php-ls`, the standalone language server, which includes the MCP server, and a standalone `devsense-php-mcp` is available as well.
 
-Before you guess which call is slow, measure it. The Call Time view in VS Code lists functions with their calls, self time, total time and path, here for a request that took 255.56 ms, and for any function you can see what called it and what it called, with the details of each. You see this in the editor, for a real request or a test run.
+Docs: [MCP server][d-mcp].
 
-![The Call Time view in VS Code: functions with calls, self time, time and path, for a request that took 255.56 ms](https://docs.devsense.com/vscode/tools/imgs/profile-calltimes.png)
+## One engine, every editor
 
-The slowest paths are highlighted in the editor, right next to the code you would change. You can profile a real request, a PHPUnit test in both editors, or a CodeIgniter 3 app in VS Code.
+You probably don't live in one editor. PHP Tools is built on a shared language-server architecture, so the same core PHP analysis serves each of them, though features differ by editor, as you have seen above.
 
-Visual Studio has a Profiling tool window with a Details View: timeline, functions, call graph and memory allocations, with self time and self memory per function, and filters by name, path, and internal or user function. Profiling is Premium there.
+Visual Studio, Community edition included, has its own extension, and so does VS Code, which also runs in its forks, Cursor, VSCodium and Google Antigravity, and in the browser on vscode.dev and github.dev with some limits. Zed, Neovim and Sublime Text each have a documented setup, and Premium features need a license key there. Any other editor that speaks LSP can use `devsense-php-ls`, and `phpy` analyzes and formats PHP files from a terminal.
 
-Learn more: [profiling in VS Code](https://docs.devsense.com/vscode/tools/profiling), [profiling in Visual Studio](https://docs.devsense.com/vs/profiling/overview)
+Visual Studio 2022 and 2026 are supported, and most of this year's improvements reached Visual Studio 2019 as well. On Alpine and other musl-based Linux, the VS Code installer works again and `devsense-php-ls` supports linux-musl.
 
-### Composer and PHP setup
+Since November, the VS Code interface speaks Czech, German, Spanish, Japanese and Chinese. And on the language side, PHP Tools supports PHP 8.5 and 8.6 syntax, from the pipe operator and the `(void)` cast to partial function application; in VS Code, the default language level is now 8.6.
 
-Adding a package should not mean leaving `composer.json`. In VS Code, package and version completion shows Packagist details as you type, as in the screenshot where `fzaninotto/faker` is selected with its description, abandoned flag, downloads and stars. Code actions update or remove a package, and inlay hints show the installed version.
+Docs: [other editors][d-other].
 
-![Package name completion in composer.json in VS Code: fzaninotto/faker selected, with its Packagist description, abandoned flag, downloads and stars](https://docs.devsense.com/vscode/imgs/composer-complete.gif)
+## 2026, month by month
 
-VS Code commands create a project, require, remove and search packages, and run scripts from a CodeLens. In Visual Studio, you install packages in a dialog, manage them in Solution Explorer and read Composer output in the Output pane. The PHP version for analysis comes from a picker, `composer.json` or a setting in VS Code, and from the project properties in Visual Studio, where PHP Tools also installs PHP with Xdebug support.
+Dates come from the [VS Code changelog][cl].
 
-This year, Visual Studio got a Composer dependencies tree under the Dependencies node, to inspect, update or remove packages ([August][vs90]). VS Code no longer indexes packages outside `vendor` twice, which saves RAM and CPU on projects such as Drupal, and handles long paths in `vendor` on Windows. The default PHP language level is now 8.6 ([changelog][cl]).
+- January: Unused class members dimmed, and return values after Step Out ([update post][p01]).
+- March: Type Hierarchy and Starred Suggestions ([update post][p03]).
+- June: Find References for string values such as WordPress hooks, and Xdebug virtual exceptions ([update post][p06]).
+- September: The MCP server and Call Hierarchy ([update post][p09]).
+- October and November: Codex compatibility and closure inference in `array_map()`, then Doctrine support and the check for conditions that are always false ([changelog][cl]).
+- December: Symfony services and translation ids, and Twig in VS Code ([changelog][cl]).
 
-Learn more: [Composer in VS Code](https://docs.devsense.com/vscode/tools/composer), [Composer in Visual Studio](https://docs.devsense.com/vs/project/composer), [PHP version](https://docs.devsense.com/vscode/php-version)
-
-### Projects, remote work and deployment
-
-You open a remote project, change a file, and want to publish only what changed instead of uploading everything again. In Visual Studio, the Remote Explorer lists local changes, excluded files and the remote tree; the screenshot shows the changed route files `api.php` and `web.php`. From there you can browse remote files, upload, revert, compare with the remote and manage connections.
-
-![The Visual Studio Remote Explorer: local changes listed under routes (api.php, channels.php, console.php, web.php), excluded files, and the Remote Browser tree](https://docs.devsense.com/vs/project/imgs/remote-explorer-window.png)
-
-Publish is incremental, over FTP, SFTP, FTPS, the file system or Azure, for a whole project or a single file, and project events can run a publish or a custom command. Projects live in Solution Explorer on MSBuild, with templates for a web project, existing code, a Composer project, a Laravel project and a remote project, and project validation checks PHP, Xdebug, configuration, extensions and IIS site setup.
-
-VS Code takes another route: you develop over WSL, SSH or Container, or use PHP Tools in vscode.dev and github.dev, with limits.
-
-Learn more: [Remote Explorer](https://docs.devsense.com/vs/project/remote-explorer), [remote development in VS Code](https://docs.devsense.com/vscode/remote), [PHP Tools in the browser](https://docs.devsense.com/vscode/installation/phptools-browser)
-
-## AI
-
-### MCP server for AI agents
-
-Your agent asks which classes implement `PaymentGateway`, and the language server answers from analysis, not from grep. That is the idea of the MCP server: agents can ask who calls a method, which classes implement an interface or where a named route is used, and get what the editor sees, such as a file's problems or the symbol at a position.
-
-![The PHP Language Server entry in the VS Code tools list, with five tools enabled and a short description next to each](imgs/vscode-updates-2026-09/mcp-tools.png)
-
-In VS Code the server ships with the extension and exposes tools, skills and context to compatible agents. It works in editors that support MCP server providers: VS Code, Cursor, Windsurf and Trae. Outside VS Code, it is in `devsense-php-ls` and available standalone as `devsense-php-mcp`.
-
-The whole MCP server is new this year. It arrived in VS Code with tools, skills and contexts for agents such as Claude ([September][p09], [guide](mcp-server-ai-agents.md)), and October added more tools ([changelog][cl]).
-
-Learn more: [MCP in VS Code](https://docs.devsense.com/vscode/ai/mcp), [MCP for other editors](https://docs.devsense.com/other/mcp/), [features](https://www.devsense.com/en/features)
-
-### IntelliPHP and Starred Suggestions
-
-You are writing a route and you know the shape of the line before you finish typing it. IntelliPHP completes the whole line, not just the next token, with a model trained on PHP code. The animation shows a Laravel route, `Route::middleware("auth:sanctum")->get("/user", ...)`, being written and completed with its closure body.
-
-![An animation of a Laravel route, Route::middleware("auth:sanctum")->get("/user", ...), being written and completed with its closure body in VS Code](https://docs.devsense.com/vscode/ai/imgs/intelliphp-vscode.gif)
-
-The model runs on your computer, so no code leaves your development environment, and it knows Laravel, Drupal, WordPress and others. Starred Suggestions work at another moment: after `->`, `?->` or `::`, a local model predicts the most relevant members, and the top five get a star and move to the top of the list (Premium). IntelliPHP is a separate extension in VS Code and part of PHP Tools in Visual Studio, and Starred Suggestions also work in Zed, Neovim and Sublime Text with a license key.
-
-This year, Starred Suggestions launched in VS Code in March ([June post][p06]) and in Visual Studio in April ([April][vs89]). In May, VS Code updated the model behind them ([changelog][cl]).
-
-Learn more: [IntelliPHP in VS Code](https://docs.devsense.com/vscode/ai/intelliphp), [Starred Suggestions](https://docs.devsense.com/vscode/ai/starred-suggestions), [IntelliPHP in Visual Studio](https://docs.devsense.com/vs/editor/intelliphp)
-
-## 2026, update by update
-
-- **January.** New refactorings, auto-import with grouping, advanced generics and a better Laravel experience ([post](vscode-updates-2026-01.md)).
-- **March.** Type hierarchy, symbol resolution inside strings, richer hover and navigation results, and WordPress action and filter completion ([post](vscode-updates-2026-03.md)).
-- **June.** Starred Suggestions, callback intelligence, WordPress hooks and an updated PHP manual integration ([post](vscode-updates-2026-06.md)).
-- **September.** The MCP server, call hierarchy, new code actions, fully qualified name completion and faster completion ([post](vscode-updates-2026-09.md)).
-- **December.** Symfony services and translation ids, Twig highlighting and diagnostics, and the new formatter ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)).
-- **Visual Studio.** The [April](https://www.devsense.com/en/updates/vs/v1-89), [August](https://www.devsense.com/en/updates/vs/v1-90) and [October](https://www.devsense.com/en/updates/vs/v1-91) releases: Starred Suggestions, faster completion, the Composer tree and constructor promotion actions.
-
-Throughout the year, PHP 8.5 and 8.6 syntax is supported: the pipe operator, `clone` with, the `(void)` cast and PHP 8.6 partial function application ([PFA post](php-8-6-pfa-visualstudio.md)).
-
-## Where we are heading
-
-PHP Tools is moving from a PHP editor extension toward a code intelligence platform. The language server stays the shared source of truth: it feeds the developer in the editor, and it feeds the AI agent next to them through MCP ([September post](vscode-updates-2026-09.md)).
-
-The aim is useful information not only for developers, but also for the tools and AI agents working alongside them. The direction is more semantic navigation, more refactoring, and deeper framework and type-system support. As PHP applications grow, understanding the relationships inside a codebase matters as much as understanding each line.
+Visual Studio followed its own releases: [April][vs89] brought Starred Suggestions, [August][vs90] the rebuilt completion and the Composer tree, and [October][vs91] the constructor promotion action.
 
 ## Try it
 
-Install [PHP Tools for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=DEVSENSE.phptools-vscode) or [PHP Tools for Visual Studio](https://www.devsense.com/download). The free 30-day trial unlocks all Premium features. Read the [docs](https://docs.devsense.com), ask in the [community forum](https://community.devsense.com) and follow the [VS Code changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog) or the [latest Visual Studio release notes](https://www.devsense.com/en/updates/vs/v1-91). Licenses and plans are on the [pricing](https://www.devsense.com/purchase) page. Thank you to everyone who sent feedback and bug reports this year.
+Install PHP Tools for [VS Code][install-code] (also on [open-vsx][open-vsx]) or for [Visual Studio][install-vs]. In VS Code, run `PHP Tools: Begin Free Trial`; in Visual Studio the 30-day trial starts on its own. It unlocks every Premium feature, among them whole-workspace analysis, Starred Suggestions and the customizable formatter. Code style presets, and rename in VS Code, stay free. Licenses and plans are on the [pricing][pricing] page.
+
+Questions and bug reports go to the [community forum][forum]. Thank you to everyone who sent feedback this year.
 
 [cl]: https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog
 [p01]: vscode-updates-2026-01.md
@@ -235,3 +193,22 @@ Install [PHP Tools for Visual Studio Code](https://marketplace.visualstudio.com/
 [vs89]: https://www.devsense.com/en/updates/vs/v1-89
 [vs90]: https://www.devsense.com/en/updates/vs/v1-90
 [vs91]: https://www.devsense.com/en/updates/vs/v1-91
+[install-code]: https://marketplace.visualstudio.com/items?itemName=DEVSENSE.phptools-vscode
+[open-vsx]: https://open-vsx.org/extension/devsense/phptools-vscode
+[install-vs]: https://www.devsense.com/download
+[pricing]: https://www.devsense.com/purchase
+[forum]: https://community.devsense.com
+[d-completion]: https://docs.devsense.com/vscode/editor/completion
+[d-tooltips]: https://docs.devsense.com/vscode/editor/tooltips
+[d-phpdoc]: https://docs.devsense.com/vscode/editor/phpdoc
+[d-problems]: https://docs.devsense.com/vscode/problems/
+[d-validation]: https://docs.devsense.com/vs/code%20validation/code-validation
+[d-laravel]: https://docs.devsense.com/vscode/frameworks/laravel
+[d-wordpress]: https://docs.devsense.com/vscode/frameworks/wordpress
+[d-formatting]: https://docs.devsense.com/vscode/formatting/
+[d-codestyles]: https://docs.devsense.com/vscode/formatting/code-styles
+[d-debug]: https://docs.devsense.com/vscode/debug/
+[d-test]: https://docs.devsense.com/vscode/test-explorer
+[d-profile]: https://docs.devsense.com/vscode/tools/profiling
+[d-mcp]: https://docs.devsense.com/vscode/ai/mcp
+[d-other]: https://docs.devsense.com/other/
