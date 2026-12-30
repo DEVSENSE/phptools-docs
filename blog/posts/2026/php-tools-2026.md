@@ -1,5 +1,5 @@
 ---
-title: "The PHP IDE in Your Editor, and in Your AI Agent: PHP Tools in 2026"
+title: "PHP Tools in 2026: The PHP IDE in Your Editor"
 description: PHP Tools by DEVSENSE brings IntelliSense, code analysis, refactoring, formatting, debugging, testing, profiling, Composer and an MCP server for AI agents to Visual Studio, Visual Studio Code and other editors.
 date: 2026-12-30
 authors:
@@ -16,17 +16,17 @@ categories:
   - product
 ---
 
-# The PHP IDE in Your Editor, and in Your AI Agent: PHP Tools in 2026
+# PHP Tools in 2026: The PHP IDE in Your Editor
 
-Your AI agent can read every file in your PHP project, and it still has to guess which `PaymentGateway::charge()` a call resolves to. It sees text. Which classes implement the interface, which methods call each other, how the application is wired together: it has to work all of that out from raw files.
+You type `$order->` and the list shows the methods of the object you are actually holding. You point at a symbol and see what it is and where it comes from. A call with a missing argument is underlined before you save. That is what a PHP editor should do, and it is what PHP Tools by DEVSENSE does in Visual Studio, VS Code and other editors.
 
-You know the feeling from the human side. In a project that has outgrown anyone's memory, you stop trusting your own guess about which `save()` this is, and you go and check.
+It reads your code the way PHP does: types, frameworks and the whole workspace, not just the open file. Completion, navigation, refactoring, diagnostics, formatting, debugging, testing and profiling all build on that understanding. And this year, your AI agent can use the same understanding through MCP.
 
-PHP Tools by DEVSENSE exists to make that check unnecessary. It reads your code the way PHP does: types, frameworks, the whole workspace, not just the file in front of you. In 2026 that understanding got faster and deeper, and agents can now ask for it directly. The rest of this post walks through what that looks like in practice, from the first completion to the agent beside you, and closes with what shipped, month by month.
+This post walks through what that looks like in practice, from the first completion to the debugger and the agent beside you, and closes with what shipped in 2026, month by month.
 
 <!-- more -->
 
-![An AI agent reading only text guesses which charge() method a call goes to; PHP Tools knows the type, the exact method, the interface and the callers, in your editor and in your AI agent](imgs/php-tools-2026/php-ide-intro-2026.png)
+![A PHP file in the editor with PHP Tools: completion for the real type, a hover explaining a symbol, a diagnostic for an undefined method and unused code dimmed](imgs/php-tools-2026/php-ide-intro-2026.png)
 
 ## It knows what your code means
 
@@ -62,13 +62,9 @@ Docs: [completion][d-completion], [tooltips][d-tooltips], [PHPDoc][d-phpdoc].
 
 Most production bugs are not clever. A closure gets called with one argument too few. A branch can never run because the condition above it already ruled it out. PHP Tools builds an index of everything in the workspace, infers variable types and runs its checks incrementally while you type, so you see these before you run anything.
 
-```php
-$total = fn(int $a, int $b): int => $a + $b;
+![PHP Tools diagnostics in the editor: a closure called with too few arguments is underlined, a condition that is always false is flagged, and the code that can never run is dimmed](imgs/php-tools-2026/diagnostics-2026.png)
 
-echo $total(1);
-```
-
-Both editors now validate the parameters of closures and indirect calls, so `$total(1)` above is flagged as you type it. VS Code also notices conditions that always evaluate to false. Code that can never run is dimmed as a whole block, in both editors, and VS Code dims unused class methods, constants and properties too. Visual Studio checks callable syntax and calls through `__invoke()`.
+Both editors now validate the parameters of closures and indirect calls, so a call like `$total(1)` is flagged as you type it. VS Code also notices conditions that always evaluate to false. Code that can never run is dimmed as a whole block, in both editors, and VS Code dims unused class methods, constants and properties too. Visual Studio checks callable syntax and calls through `__invoke()`.
 
 The checks reach into the corners where PHP makes mistakes easy. A callback passed as a string, for example, is validated in VS Code. And analysis survives code that doesn't parse yet: an error-tolerant parser, improved in both editors this year, keeps IntelliSense and diagnostics running while you are mid-edit.
 
@@ -110,11 +106,11 @@ Docs: [Laravel][d-laravel], [WordPress][d-wordpress].
 
 ## Formatting your team agrees on
 
-Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools reads `.editorconfig`, which in VS Code takes priority over `settings.json`. Both editors also understand IntelliJ's `ij_php_*` directives, so one team file can drive both. The presets are free: PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others. Run the formatter on save, on paste or as you type `;` and `}`. In VS Code it wraps attributes the PSR-12 way by default.
+Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools respects `settings.json`, `.editorconfig` and IntelliJ's `ij_php_*` directives, so the whole team can share one style. The presets are free: PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others. Run the formatter on save, on paste or as you type `;` and `}`.
 
 ![Format Selection in VS Code on mixed PHP and HTML: the selected lines get HTML nesting and PHP spacing fixed, the lines outside the selection stay as they are](imgs/php-tools-2026/format-selection-2026.png)
 
-VS Code has a new formatter this year. It changes only what it needs to and never changes what your code does. It also formats the HTML, CSS and JavaScript inside `.php`, Blade and Twig files, and Format Selection works in those mixed files. Seven new settings cover things such as the casing of keywords, magic constants and casts. And when you have a hand-aligned table you'd rather keep, fence it off:
+This year, the PHP Tools language server and the VS Code extension got a new formatter. It changes only what it needs to and never changes what your code does. It also formats the HTML, CSS and JavaScript inside `.php`, Blade and Twig files, and Format Selection works in those mixed files. Seven new settings cover things such as the casing of keywords, magic constants and casts. And when you have a hand-aligned table you'd rather keep, fence it off:
 
 ```php
 // @formatter:off
