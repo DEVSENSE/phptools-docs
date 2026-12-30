@@ -26,6 +26,8 @@ PHP Tools by DEVSENSE exists to make that check unnecessary. It reads your code 
 
 <!-- more -->
 
+![An AI agent reading only text guesses which charge() method a call goes to; PHP Tools knows the type, the exact method, the interface and the callers, in your editor and in your AI agent](imgs/php-tools-2026/php-ide-intro-2026.png)
+
 ## It knows what your code means
 
 You type `$request->` and an editor without types offers every method it has ever heard of. What you wanted was the list for the object you are actually holding. PHP Tools indexes the whole workspace and infers the type of every expression, return value, property and local variable as you type, so the list contains what that variable can really be.
@@ -146,7 +148,7 @@ Ask an agent which methods call `calculateTotal()`, which classes implement `Pay
 
 Your agent still does its own job, writing and changing code. What changes is how it finds its footing. Since September, PHP Tools for VS Code includes an MCP server, so instead of opening a dozen files to see which class a call lands on, an agent such as Claude can ask once. It can ask about symbols and where they are, about references, about call analysis, and about the problems in a file. The answers come from the analysis you already use in the editor, not from reading files and guessing.
 
-![VS Code tool approvals listing the PHP Language Server MCP tools](imgs/php-tools-2026/mcp-tools-2026.png)
+![An AI agent asks which methods call calculateTotal(); over MCP the PHP Tools language server answers with the exact callers, file and line](imgs/php-tools-2026/ai-agent-mcp-2026.png)
 
 It works in VS Code and in editors built on it that support MCP server extensions, such as Cursor, Windsurf and Trae, and you can wire it into Antigravity by hand. In October, Codex compatibility followed. If you would rather not confirm every call, you can let agents run the tools without approval, and the server has settings to switch it on or off and to change its port.
 
@@ -159,6 +161,8 @@ Docs: [MCP server][d-mcp].
 You probably don't live in one editor. PHP Tools is built on a shared language-server architecture, so the same core PHP analysis serves each of them, though features differ by editor, as you have seen above.
 
 Visual Studio, Community edition included, has its own extension, and so does VS Code, which also runs in its forks, Cursor, VSCodium and Google Antigravity, and in the browser on vscode.dev and github.dev with some limits. Zed, Neovim and Sublime Text each have a documented setup, and Premium features need a license key there. Any other editor that speaks LSP can use `devsense-php-ls`, and `phpy` analyzes and formats PHP files from a terminal.
+
+![The PHP Tools core analysis, PHP 5.4 to 8.6, behind Visual Studio, VS Code and its forks, vscode.dev, Zed, Neovim, Sublime Text, any LSP editor and the terminal](imgs/php-tools-2026/one-engine-2026.png)
 
 Visual Studio 2022 and 2026 are supported, and most of this year's improvements reached Visual Studio 2019 as well. In projects such as Drupal, packages outside `vendor` are no longer indexed twice, which saves memory and CPU. On Alpine and other musl-based Linux, the VS Code installer works again and `devsense-php-ls` supports linux-musl.
 
