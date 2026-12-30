@@ -16,11 +16,11 @@ categories:
   - product
 ---
 
-# PHP Tools in 2026: The PHP IDE in Your Editor
+# PHP Tools in 2026: The PHP IDE in Your Editor and AI Agent
 
 You type `$order->` and the list shows the methods of the object you are actually holding. You point at a symbol and see what it is and where it comes from. A call with a missing argument is underlined before you save. That is what a PHP editor should do, and it is what PHP Tools by DEVSENSE does in Visual Studio, VS Code and other editors.
 
-It reads your code the way PHP does: types, frameworks and the whole workspace, not just the open file. Completion, navigation, refactoring, diagnostics, formatting, debugging, testing and profiling all build on that understanding. And this year, your AI agent can use the same understanding through MCP.
+It reads your code the way PHP does: types, frameworks and the whole workspace, not just the open file. Completion, navigation, refactoring, diagnostics, formatting, debugging, testing and profiling all build on that understanding. And this year, your AI agent will use the same understanding through MCP.
 
 This post walks through what that looks like in practice, from the first completion to the debugger and the agent beside you, and closes with what shipped in 2026, month by month.
 
@@ -40,8 +40,7 @@ It keeps following types through the places where PHP hides them. Take a factory
  * @param class-string<T> $class
  * @return T
  */
-function make(string $class): object
-{
+function make(string $class): object {
     return new $class();
 }
 
