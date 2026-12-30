@@ -1,6 +1,6 @@
 ---
 title: PHP Tools in 2026
-description: A look back at 2026 for PHP Tools - the MCP server for AI agents, a new formatter, code actions, framework support, navigation, performance - and where we are heading.
+description: A look back at 2026 for PHP Tools - the MCP server for AI agents, a new formatter, code actions, framework support, navigation, performance, the profiler and Composer - and where we are heading.
 date: 2026-12-31
 authors:
   - jakub
@@ -76,15 +76,17 @@ Code actions are quick refactorings and fixes that appear next to the code, unde
 - Optionally apply them automatically on save: mark an action as `autofix` in `.editorconfig` and enable `"editor.codeActionsOnSave": { "source.fixAll": "explicit" }` (see [Auto-Fix](https://docs.devsense.com/vscode/code%20actions/autofix/)).
 - Change how an action is shown with `.editorconfig`: as a hint (the default), a message, a warning or an error, or hide it (see [Code Action Severity](https://docs.devsense.com/vscode/code%20actions/severity/)).
 
-A few examples. The January update added code actions for modern syntax: replacing `clone` with the new `clone with` syntax,
+A few examples from the [January update](vscode-updates-2026-01.md), which added code actions for modern syntax:
+
+**Clone with.** Replace `clone` with the new `clone with` syntax.
 
 ![clone with action](imgs/vscode-updates-2026-01/code-action-clone-with.gif)
 
-replacing `array_merge()` with the array spread syntax,
+**Array spread.** Replace `array_merge()` with the array spread syntax.
 
 ![array spread action](imgs/vscode-updates-2026-01/code-action-array-spread.gif)
 
-and turning an anonymous function into the callable syntax.
+**Callable syntax.** Turn an anonymous function into the new callable syntax.
 
 ![callable syntax action](imgs/vscode-updates-2026-01/code-action-callable-syntax.gif)
 
@@ -108,7 +110,7 @@ See the full [list of code actions](https://docs.devsense.com/vscode/code%20acti
 Framework support grew steadily through the year:
 
 - **Laravel**: better completion and types for models, factories and `View` without extra annotations, controller method completion, `Storage::fake` and `actingAs()` in tests, and navigation for named routes and views ([September](vscode-updates-2026-09.md), [January](vscode-updates-2026-01.md)).
-- **Symfony and Doctrine**: navigation for [Symfony routes defined from attributes, Doctrine magic finders, and `mappedBy` in `#[OneToMany]` relationships](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog), plus completion and navigation for Symfony services and translation ids, Twig template parameters, and completion of service parameter names and route parameters.
+- **Symfony and Doctrine**: navigation for Symfony routes defined from attributes, Doctrine magic finders, and `mappedBy` in `#[OneToMany]` relationships ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)), plus completion and navigation for Symfony services and translation ids, Twig template parameters, and completion of service parameter names and route parameters.
 - **WordPress**: completion and references for custom actions and filters ([March](vscode-updates-2026-03.md), [June](vscode-updates-2026-06.md)).
 - **Pest and PHPUnit**: completion for Pest's high-order tests, PHPUnit groups in the testing panel, and completion in `#[DataProvider()]`.
 
@@ -124,13 +126,25 @@ See the [Laravel](https://docs.devsense.com/vscode/frameworks/laravel/) and [Wor
 
 ### Profiler
 
-Profile PHP code to see time and call counts per function, in [Visual Studio Code](https://docs.devsense.com/vscode/tools/profiling/) and [Visual Studio](https://docs.devsense.com/vs/profiling/overview/). Profiling PHPUnit tests is documented too. This is a reminder rather than news: it is a long-standing part of the product, and we found no profiler change in the 2026 changelogs.
+The profiler shows how much time was spent in each function and how many calls were made to it. It works with Xdebug and reads cachegrind output.
+
+- **Start:** in VS Code, add `"profile": true` to a `launch.json` configuration, run it and make a request; a `cachegrind.out.*.gz` file is written. In Visual Studio, open the PHP Profiling tool window from the Debug menu, click Start Profiling and open your site in the browser.
+- **Call times:** the functions view lists calls, self time and total time per function.
+- **Callers and callees:** the function details view shows who calls a function and what it calls, with times.
+- **Hot paths:** in VS Code, hot paths of a loaded profile are highlighted in the source code.
+- **Tests:** profile PHPUnit tests from Test Explorer.
+
+See the docs for [Visual Studio Code](https://docs.devsense.com/vscode/tools/profiling/) and [Visual Studio](https://docs.devsense.com/vs/profiling/overview/).
 
 ![Profiler call times](https://docs.devsense.com/vscode/tools/imgs/profile-calltimes.png)
 
 ### Composer
 
-Browse and manage Composer packages in [VS Code](https://docs.devsense.com/vscode/tools/composer/) and [Visual Studio](https://docs.devsense.com/vs/project/composer/). *New in 2026 for Visual Studio:* the Composer dependencies tree in Solution Explorer. In VS Code, Composer support is a reminder rather than news.
+Composer is built in, so you manage packages without leaving the editor.
+
+- **VS Code:** the `composer.json` editor completes package names and versions from packagist.org, shows tooltips and the installed version next to each requirement, offers `update` and `remove` code actions and a CodeLens to run scripts. Abandoned packages are reported in the Problems view. Commands such as `composer: install`, `update` and `require` run as VS Code tasks. See [Composer in VS Code](https://docs.devsense.com/vscode/tools/composer/).
+- **Visual Studio:** browse and install packages from packagist.org in a dialog, manage installed packages in Solution Explorer, and see Composer output in the Output pane. See [Composer in Visual Studio](https://docs.devsense.com/vs/project/composer/).
+- **New in 2026 for Visual Studio:** the Composer dependencies tree in Solution Explorer.
 
 ![Composer dependencies tree in Visual Studio](https://www.devsense.com/content/updates/vs/imgs/composer-tree.png)
 
