@@ -166,7 +166,7 @@ Visual Studio, Community edition included, has its own extension, and so does VS
 
 Visual Studio 2022 and 2026 are supported, and most of this year's improvements reached Visual Studio 2019 as well. In projects such as Drupal, packages outside `vendor` are no longer indexed twice, which saves memory and CPU. On Alpine and other musl-based Linux, the VS Code installer works again and `devsense-php-ls` supports linux-musl.
 
-Since November, the VS Code interface speaks Czech, German, Spanish, Japanese and Chinese. And on the language side, PHP Tools supports PHP 8.5 and 8.6 syntax, from the pipe operator and the `(void)` cast to partial function application; in VS Code, the default language level is now 8.6.
+Since November, the VS Code interface speaks Czech, German, Spanish, Japanese and Chinese. And on the language side, PHP Tools supports PHP 5.4 to 8.6, including the new PHP 8.5 and 8.6 syntax, from the pipe operator and the `(void)` cast to partial function application; in VS Code, the default language level is now 8.6.
 
 Docs: [other editors][d-other].
 
