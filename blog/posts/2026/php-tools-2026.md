@@ -42,7 +42,7 @@ Since November, the VS Code interface also speaks Czech, German, Spanish, Japane
 
 Type `$request->` and the list shows what that variable can be, not everything in the workspace. The editor analyses the whole workspace and infers types as you type.
 
-![Signature help with parameter documentation while typing a getBool() call, over PHP code in VS Code](https://docs.devsense.com/vscode/imgs/completion-tooltip.gif)
+![A completion list in VS Code for a Drupal query chain: execute is marked with a star and ranked first, with its documentation beside the list](https://docs.devsense.com/vscode/imgs/completionlist-star.png)
 
 - **Type inference.** Expression, return, property and local variable types are inferred, so completion is scope-aware and type-aware.
 - **Informative list.** Entries show namespace, parameters and deprecation. Trigger again for full details.
@@ -122,7 +122,7 @@ Learn more: [formatting](https://docs.devsense.com/vscode/formatting/), [code st
 
 Your templates get the same IntelliSense as your PHP: Blade directives, Twig filters, and HTML, CSS and JavaScript inside `.php` files. You stop switching between plain-text views and the code that feeds them.
 
-![Twig filter completion in Visual Studio: typing upp after a string offers upper, with the tooltip Converts a string to uppercase](https://docs.devsense.com/vs/editor/imgs/twig-completion.png)
+![Blade component completion in VS Code: typing x- in a Blade view lists the available components, such as x-dynamic-component and x-filament-actions](https://docs.devsense.com/vscode/imgs/blade-components.gif)
 
 - **Blade.** Directive, component and view completion with navigation in VS Code, including Livewire actions. Highlighting, tooltips, completion and navigation in Visual Studio, no Laravel required.
 - **Twig (Visual Studio).** Highlighting, syntax validation, tooltips, completion, navigation, outlining and split view.
@@ -144,7 +144,7 @@ Laravel facades, WordPress hooks, CodeIgniter libraries: the editor knows your f
 - **WordPress (VS Code).** Hook completion and references, hook callback completion, parameter inlay hints and the WordPress code style, without WordPress core in the workspace.
 - **CodeIgniter 3 (VS Code).** Library property and view name completion, dynamic property annotations, run, debug and profile. Whole code base analysis is Premium.
 
-**New in 2026:** VS Code completes Symfony services and translation ids, navigates Doctrine magic finders and `mappedBy`, and completes Symfony service and route parameters ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)). Visual Studio improved Eloquent relations, `Request::user()` and Laravel views ([October](https://www.devsense.com/en/updates/vs/v1-91)). WordPress hook navigation and references arrived in VS Code ([June](vscode-updates-2026-06.md)).
+**New in 2026:** VS Code completes Symfony services and translation ids, and navigates Doctrine magic finders and `mappedBy` ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)). It also completes Symfony service and route parameters. Visual Studio improved Eloquent relations, `Request::user()` and Laravel views ([October](https://www.devsense.com/en/updates/vs/v1-91)). WordPress hook navigation and references arrived in VS Code ([June](vscode-updates-2026-06.md)).
 
 Learn more: [Laravel](https://docs.devsense.com/vscode/frameworks/laravel), [WordPress](https://docs.devsense.com/vscode/frameworks/wordpress), [CodeIgniter 3](https://docs.devsense.com/vscode/frameworks/codeigniter3)
 
@@ -207,7 +207,7 @@ Add a package without leaving `composer.json`: complete the name, read its Packa
 - **Composer in Visual Studio.** Install packages in a dialog, manage them in Solution Explorer, and read Composer output in the Output pane.
 - **PHP version.** In VS Code, choose the analysis version from a picker, `composer.json` or a setting. In Visual Studio, set it in the project properties and PHP Tools installs PHP with Xdebug support.
 
-**New in 2026:** Visual Studio shows a Composer dependencies tree under the Dependencies node to inspect, update or remove packages ([August](https://www.devsense.com/en/updates/vs/v1-90)). VS Code no longer indexes packages outside `vendor` twice, which saves RAM and CPU on projects such as Drupal, and handles long paths in `vendor` on Windows ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)).
+**New in 2026:** Visual Studio shows a Composer dependencies tree under the Dependencies node to inspect, update or remove packages ([August](https://www.devsense.com/en/updates/vs/v1-90)). VS Code no longer indexes packages outside `vendor` twice, which saves RAM and CPU on projects such as Drupal, and handles long paths in `vendor` on Windows. The default PHP language level is now 8.6 ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)).
 
 Learn more: [Composer in VS Code](https://docs.devsense.com/vscode/tools/composer), [Composer in Visual Studio](https://docs.devsense.com/vs/project/composer), [PHP version](https://docs.devsense.com/vscode/php-version)
 
@@ -231,7 +231,7 @@ Learn more: [Remote Explorer](https://docs.devsense.com/vs/project/remote-explor
 
 Your agent asks which classes implement `PaymentGateway`, and the language server answers from analysis, not from grep.
 
-![The tool list of the PHP Language Server MCP server in VS Code: analyze-calls, find-occurences, get-composer-dependencies, php-version and search-symbol, each with a short description](https://docs.devsense.com/vscode/ai/imgs/mcp-tools-list.png)
+![The PHP Language Server entry in the VS Code tools list, with five tools enabled and a short description next to each](imgs/vscode-updates-2026-09/mcp-tools.png)
 
 - **Built in (VS Code).** The MCP server ships with the extension and exposes tools, skills and context to compatible agents.
 - **Your agent's editor.** It works in VS Code-based editors that support MCP server providers: VS Code, Cursor, Windsurf and Trae.
@@ -255,7 +255,7 @@ Complete the whole line, not just the next token, with a model trained on PHP th
 - **Framework aware.** Laravel, Drupal, WordPress and others.
 - **Where it runs.** IntelliPHP is a separate extension in VS Code and part of PHP Tools in Visual Studio. Starred Suggestions also work in Zed, Neovim and Sublime Text with a license key.
 
-**New in 2026:** Starred Suggestions launched in VS Code ([June](vscode-updates-2026-06.md)) and in Visual Studio ([April](https://www.devsense.com/en/updates/vs/v1-89)). VS Code updated the model behind them in May ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)).
+**New in 2026:** Starred Suggestions launched in VS Code in March ([June post](vscode-updates-2026-06.md)) and in Visual Studio ([April](https://www.devsense.com/en/updates/vs/v1-89)). VS Code updated the model behind them in May ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)).
 
 Learn more: [IntelliPHP in VS Code](https://docs.devsense.com/vscode/ai/intelliphp), [Starred Suggestions](https://docs.devsense.com/vscode/ai/starred-suggestions), [IntelliPHP in Visual Studio](https://docs.devsense.com/vs/editor/intelliphp)
 
@@ -274,8 +274,8 @@ Throughout the year, PHP 8.5 and 8.6 syntax is supported: the pipe operator, `cl
 
 PHP Tools is moving from a PHP editor extension toward a code intelligence platform. The language server stays the shared source of truth: it feeds the developer in the editor, and it feeds the AI agent next to them through MCP ([September post](vscode-updates-2026-09.md)).
 
-The aim is useful information not only for developers, but also for the tools and AI agents working alongside them. You can expect more semantic navigation, more refactoring, deeper framework and type-system support, and type inference that agrees more often with PHPStan and Psalm. As PHP applications grow, understanding the relationships inside a codebase matters as much as understanding each line.
+The aim is useful information not only for developers, but also for the tools and AI agents working alongside them. The direction is more semantic navigation, more refactoring, and deeper framework and type-system support. As PHP applications grow, understanding the relationships inside a codebase matters as much as understanding each line.
 
 ## Try it
 
-Install [PHP Tools for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=DEVSENSE.phptools-vscode) or [PHP Tools for Visual Studio](https://www.devsense.com/download). The free 30-day trial unlocks all Premium features. Read the [docs](https://docs.devsense.com), ask in the [community forum](https://community.devsense.com) and follow the [VS Code changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog) or the [Visual Studio release notes](https://www.devsense.com/en/updates/vs/v1-91). Questions about licenses are answered in the [purchase FAQ](https://www.devsense.com/purchase). Thank you to everyone who sent feedback and bug reports this year.
+Install [PHP Tools for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=DEVSENSE.phptools-vscode) or [PHP Tools for Visual Studio](https://www.devsense.com/download). The free 30-day trial unlocks all Premium features. Read the [docs](https://docs.devsense.com), ask in the [community forum](https://community.devsense.com) and follow the [VS Code changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog) or the [latest Visual Studio release notes](https://www.devsense.com/en/updates/vs/v1-91). Licenses and plans are on the [pricing](https://www.devsense.com/purchase) page. Thank you to everyone who sent feedback and bug reports this year.
