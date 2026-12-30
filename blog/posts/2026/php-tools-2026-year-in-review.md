@@ -37,8 +37,6 @@ PHP Tools is one PHP language server with one understanding of your code: types,
 
 The [downloads page](https://www.devsense.com/en/download) has the installers for Visual Studio and Visual Studio Code.
 
-PHP Tools follows the language as it evolves. This year that meant PHP 8.5 (the pipe operator, `clone` with property updates and the `(void)` cast) and, ahead of its release, the PHP 8.6 partial function application syntax, with type inference, inlay hints and signature help. See [PHP 8.6 Partial Function Application](php-8-6-pfa-visualstudio.md) and [March 2026](vscode-updates-2026-03.md).
-
 ## The highlights
 
 What PHP Tools gives you, with what was new in 2026 marked in each section.
@@ -47,7 +45,19 @@ What PHP Tools gives you, with what was new in 2026 marked in each section.
 
 A new formatter engine is now available in PHP Tools for Visual Studio Code. It is more predictable: it changes only what it needs to, and never changes what the code does. The language server now also formats the HTML, JavaScript and CSS in `.php`, Blade and Twig files, using your existing VS Code HTML format settings, and Format Selection works in files that mix HTML, PHP and Blade.
 
-New settings cover casing and casts, for example `php.format.rules.keywordCasing`, `php.format.rules.castCasing` and `php.format.rules.shortCastNames` (to write `(int)` instead of `(integer)`). They sit next to the existing `php.format.codeStyle` and `php.format.rules.*` settings. See [Code Formatting](https://docs.devsense.com/vscode/formatting/) for the current options and the [changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog) for the full list.
+New settings under `php.format.rules.` cover casing and casts. They sit next to the existing `php.format.codeStyle` and `php.format.rules.*` settings:
+
+- `keywordCasing`: casing of keywords (`keep`, `lowercase` or `uppercase`).
+- `typeKeywordCasing`: casing of type keywords such as `int` or `string`.
+- `magicConstantCasing`: casing of magic constants such as `__DIR__`.
+- `castCasing`: casing of casts.
+- `shortCastNames`: use the short cast names, for example `(int)` instead of `(integer)`.
+- `spaceWithinCastParens`: spaces inside cast parentheses, as in `( int )`.
+- `spaceAroundTypeOperators`: spaces around `|` and `&` in union, intersection and DNF types (`keep`, `none` or `single`).
+
+![Format Document](https://docs.devsense.com/vscode/imgs/format-document.gif)
+
+See [Code Formatting](https://docs.devsense.com/vscode/formatting/) for the current options and the [changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog) for the full list.
 
 ### MCP server for AI agents
 
@@ -123,6 +133,21 @@ Profile PHP code to see time and call counts per function, in [Visual Studio Cod
 Browse and manage Composer packages in [VS Code](https://docs.devsense.com/vscode/tools/composer/) and [Visual Studio](https://docs.devsense.com/vs/project/composer/). *New in 2026 for Visual Studio:* the Composer dependencies tree in Solution Explorer. In VS Code, Composer support is a reminder rather than news.
 
 ![Composer dependencies tree in Visual Studio](https://www.devsense.com/content/updates/vs/imgs/composer-tree.png)
+
+## PHP 8.5 and 8.6 support
+
+PHP Tools follows the language as it evolves. This year that meant:
+
+- **The `|>` pipe operator** (PHP 8.5): type inference, validation that arguments are valid callables, compatibility checks and code actions for simplifying pipe expressions ([January 2026](vscode-updates-2026-01.md)).
+- **`clone` with property updates** (PHP 8.5): the new `clone` function syntax is understood by code intelligence, and a code action converts `clone` to `clone with` (shown under Code actions above; [March 2026](vscode-updates-2026-03.md)).
+- **The `(void)` cast**: parsing, formatting and diagnostics ([March 2026](vscode-updates-2026-03.md)).
+- **PHP 8.6 partial function application**, ahead of the release, with type inference, inlay hints and signature help ([PHP 8.6 Partial Function Application](php-8-6-pfa-visualstudio.md)).
+
+![Pipe operator](imgs/vscode-updates-2026-01/pipe-operator.png)
+
+![clone with](imgs/vscode-updates-2026-03/clone-with.png)
+
+![Partial function application in PHP Tools](imgs/php-8-6-pfa-visualstudio/sample-4.png)
 
 ## Also in the product
 
