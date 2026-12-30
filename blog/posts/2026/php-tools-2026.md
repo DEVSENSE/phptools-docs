@@ -68,7 +68,7 @@ echo $total(1);
 
 Parameter validation for closures and indirect calls, as in `$total(1)` above, arrived in January in VS Code and in April in Visual Studio. Since November, VS Code also checks for conditions that always evaluate to false. Code that can never run is now dimmed as a whole block, in both editors, and VS Code dims unused class methods, constants and properties too. In Visual Studio, new checks cover callable syntax and calls through `__invoke()`.
 
-The checks keep getting more specific. Since June, VS Code validates string callbacks, checks the visibility of properties you set from outside a class, and underlines the exact line of a badly indented HEREDOC. Since October it also reports generic type mismatches and deprecated constants and enums. Analysis survives code that doesn't parse yet, too: an error-tolerant parser, improved in both editors this year, keeps IntelliSense and diagnostics running while you are mid-edit.
+The checks reach into the corners where PHP makes mistakes easy. A callback passed as a string, for example, is validated in VS Code. And analysis survives code that doesn't parse yet: an error-tolerant parser, improved in both editors this year, keeps IntelliSense and diagnostics running while you are mid-edit.
 
 ![The VS Code Problems window listing PHP diagnostics, such as PHP0413 unknown class and PHP0433 case label already handled, in a WordPress project](https://docs.devsense.com/vscode/imgs/problems-window.png)
 
@@ -80,7 +80,7 @@ Docs: [problems in VS Code][d-problems], [code validation in Visual Studio][d-va
 
 Say you need to change a method that half the codebase touches. Before you rename anything, you want to know who uses it, and in PHP some of the users never write the name as code. A WordPress hook is a string. So is the method in `new ReflectionMethod(Order::class, 'refund')`.
 
-Find All References now reads those strings. Ask for the references to `refund` and the Reflection call is in the list, next to the ordinary calls, and a WordPress hook is found by its name wherever the name appears as a string. Navigation and rename follow the same strings. Visual Studio does it too: Ctrl+Click on a name in quotes, such as `"show"`, jumps to the method.
+Find All References in VS Code now reads those strings. Ask for the references to `refund` and the Reflection call is in the list, next to the ordinary calls, and a WordPress hook is found by its name wherever the name appears as a string. Navigation and rename follow the same strings. Visual Studio does it too: Ctrl+Click on a name in quotes, such as `"show"`, jumps to the method.
 
 ![Find All References for site_id in a WordPress project: a peek view with 21 references grouped by file](https://docs.devsense.com/vscode/imgs/find-all-refs.gif)
 
@@ -108,7 +108,7 @@ Docs: [Laravel][d-laravel], [WordPress][d-wordpress].
 
 ## Formatting your team agrees on
 
-Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools reads `.editorconfig` (in VS Code it takes priority over `settings.json`), and since August both editors also understand IntelliJ's `ij_php_*` directives, so a team file can drive both. The presets, PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others, are free. Run the formatter on save, on paste or as you type `;` and `}`; in VS Code it wraps attributes the PSR-12 way by default, and Visual Studio's October update cleaned up blank lines around declarations with attributes and indentation in arrow functions and `match`.
+Formatting is easy to agree on and hard to keep agreed. Someone's editor reflows a file, the diff lights up, and the review turns into a conversation about whitespace. PHP Tools reads `.editorconfig`, which in VS Code takes priority over `settings.json`. Since August both editors also understand IntelliJ's `ij_php_*` directives, so one team file can drive both. The presets are free: PSR-12 by default, plus PER, Laravel, WordPress, Drupal and others. Run the formatter on save, on paste or as you type `;` and `}`. In VS Code it wraps attributes the PSR-12 way by default.
 
 ![Format Document on a fibb() function in VS Code: before, uneven spacing; after, normalized spacing and braces](https://docs.devsense.com/vscode/imgs/format-document.gif)
 
@@ -134,9 +134,9 @@ You set a breakpoint, Xdebug stops on it, and the question is what `$request` an
 
 You step out of a function and, this year, you see what it returned. An Xdebug virtual exception shows up with a clickable stack trace (Xdebug 3.5 and later). If the path on the server matches none of your `pathMapping` rules, you get a warning. The same debugging works in Docker, over WSL, SSH or in a container. Visual Studio gives you Watch, Autos, Locals, the Immediate Window and DataTips.
 
-A test fails. In VS Code you run it from the Test Explorer, and if the failure is not obvious you debug that same test. It works for PHPUnit, ParaTest and Pest, and completion now works inside `#[DataProvider()]` in both editors. Visual Studio groups PHPUnit tests by project, group or suite, as `phpunit.xml` defines them.
+A test fails. In VS Code you run it from the Test Explorer, and if the failure is not obvious you debug that same test. It works for PHPUnit, ParaTest and Pest. Visual Studio groups PHPUnit tests by project, group or suite, as `phpunit.xml` defines them.
 
-Then a page turns out to be slow. VS Code can profile a test run and shows call times, callers and callees, with the hot paths highlighted in the editor. Visual Studio has a profiling window with a timeline, a call graph and memory allocations.
+Then a request turns out to be slow. In VS Code you start it from a launch profile in Profiling Mode and open the result: call times, callers and callees, with the hot paths highlighted in the editor. You can profile a test run the same way. Visual Studio has a profiling window with a timeline, a call graph and memory allocations.
 
 Docs: [debugging in VS Code][d-debug], [Test Explorer][d-test], [profiling][d-profile].
 
