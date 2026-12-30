@@ -1,6 +1,6 @@
 ---
 title: PHP Tools in 2026
-description: A look back at 2026 for PHP Tools - the MCP server for AI agents, a new formatter, code actions, framework support, navigation, performance, the profiler and Composer - and where we are heading.
+description: An overview of PHP Tools, where it runs and what each part does, with what was new in 2026 - including the new formatter and the MCP server for AI agents.
 date: 2026-12-31
 authors:
   - jakub
@@ -19,9 +19,9 @@ categories:
 
 In 2026 PHP Tools learned to share what the language server knows: with you in the editor, and with the AI agents working next to you.
 
-<!-- more -->
+This post is an overview of PHP Tools: what it is, where it runs and what each part of it does, with what was new in 2026 marked in each part.
 
-This post is a short recap for current users and for anyone who has not looked at PHP Tools for a while. It covers what PHP Tools is and where it runs, the highlights of the product with what was new this year, a quick reminder of what else is in it, and the direction we are taking next.
+<!-- more -->
 
 ## What PHP Tools is, and where it runs
 
@@ -37,127 +37,172 @@ PHP Tools is one PHP language server with one understanding of your code: types,
 
 The [downloads page](https://www.devsense.com/en/download) has the installers for Visual Studio and Visual Studio Code.
 
-## The highlights
+## New in 2026 at a glance
 
-What PHP Tools gives you, with what was new in 2026 marked in each section.
+- A [new PHP formatter](#code-formatting) for Visual Studio Code.
+- An [MCP server](#mcp-server-for-ai-agents) that gives AI agents the language server's knowledge of your code.
+- [Code completion](#code-completion-and-navigation) reworked to use multi-core CPUs.
+- [Rename refactoring](#code-completion-and-navigation) in the free tier of Visual Studio Code, and type hierarchy.
+- Growing [framework support](#frameworks): Laravel, Symfony, Doctrine, WordPress and Pest.
+- A [Composer dependencies tree](#composer) in Visual Studio.
 
-### New PHP formatter
+## The product, part by part
 
-A new formatter engine is now available in PHP Tools for Visual Studio Code. It is more predictable: it changes only what it needs to, and never changes what the code does. The language server now also formats the HTML, JavaScript and CSS in `.php`, Blade and Twig files, using your existing VS Code HTML format settings, and Format Selection works in files that mix HTML, PHP and Blade.
+### In the editor
 
-New settings under `php.format.rules.` cover casing and casts. They sit next to the existing `php.format.codeStyle` and `php.format.rules.*` settings:
+#### Code completion and navigation
 
-- `keywordCasing`: casing of keywords (`keep`, `lowercase` or `uppercase`).
-- `typeKeywordCasing`: casing of type keywords such as `int` or `string`.
-- `magicConstantCasing`: casing of magic constants such as `__DIR__`.
-- `castCasing`: casing of casts.
-- `shortCastNames`: use the short cast names, for example `(int)` instead of `(integer)`.
-- `spaceWithinCastParens`: spaces inside cast parentheses, as in `( int )`.
-- `spaceAroundTypeOperators`: spaces around `|` and `&` in union, intersection and DNF types (`keep`, `none` or `single`).
+Completion and navigation are built on a type-aware analysis of your whole workspace.
 
-![Format Document](https://docs.devsense.com/vscode/imgs/format-document.gif)
+- Context-aware completion with inferred types, improved by PHPDoc annotations.
+- Go to definition, find references and rename.
+- Call hierarchy: incoming and outgoing calls for a method ([guide](call-hierarchy.md)).
+- Type hierarchy: parent types and subtypes.
 
-See [Code Formatting](https://docs.devsense.com/vscode/formatting/) for the current options and the [changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog) for the full list.
-
-### MCP server for AI agents
-
-*New in 2026.* PHP Tools for Visual Studio Code now has a built-in MCP (Model Context Protocol) server. Compatible AI agents can ask the language server directly for symbols and their locations, types, inheritance, references and usages, call hierarchies, framework-specific information (Laravel, WordPress, Symfony) and project structure, instead of inferring all of it from raw file contents. You can use it from OpenAI Codex (see [Codex IDE/CLI](https://docs.devsense.com/other/mcp/codex/)) and from Claude Code, as with any MCP-capable agent; the [MCP documentation](https://docs.devsense.com/other/mcp/) covers the server in general.
-
-Your code stays on your machine, and you choose which assistant connects. In practice this means questions like "which methods call `calculateTotal()`?" are answered by semantic analysis, not by grep.
-
-![MCP tools](imgs/vscode-updates-2026-09/mcp-tools.png)
-
-Read more: [Give AI Agents Deeper PHP Context with the MCP Server](mcp-server-ai-agents.md) and the [MCP documentation for VS Code](https://docs.devsense.com/vscode/ai/mcp/).
-
-### Code actions
-
-Code actions are quick refactorings and fixes that appear next to the code, under the light bulb or with <kbd>Ctrl+.</kbd>. Many of them do not fix a problem, they simplify the code: for example replacing `array()` with the short array syntax, adding or removing `use` statements, or turning a `switch` into a `match`. You stay in control of how they behave:
-
-- Optionally apply them automatically on save: mark an action as `autofix` in `.editorconfig` and enable `"editor.codeActionsOnSave": { "source.fixAll": "explicit" }` (see [Auto-Fix](https://docs.devsense.com/vscode/code%20actions/autofix/)).
-- Change how an action is shown with `.editorconfig`: as a hint (the default), a message, a warning or an error, or hide it (see [Code Action Severity](https://docs.devsense.com/vscode/code%20actions/severity/)).
-
-A few examples from the [January update](vscode-updates-2026-01.md), which added code actions for modern syntax:
-
-**Clone with.** Replace `clone` with the new `clone with` syntax.
-
-![clone with action](imgs/vscode-updates-2026-01/code-action-clone-with.gif)
-
-**Array spread.** Replace `array_merge()` with the array spread syntax.
-
-![array spread action](imgs/vscode-updates-2026-01/code-action-array-spread.gif)
-
-**Callable syntax.** Turn an anonymous function into the new callable syntax.
-
-![callable syntax action](imgs/vscode-updates-2026-01/code-action-callable-syntax.gif)
-
-The [September update](vscode-updates-2026-09.md) covers code actions for object-oriented code: Promote Constructor Property, Extract Interface, Override Members and Implement Abstracts. Extract Interface creates a new interface in a new file from the public members of the current class.
-
-![Extract interface](https://docs.devsense.com/vscode/editor/imgs/extract-interface-codeaction.png)
-
-See the full [list of code actions](https://docs.devsense.com/vscode/code%20actions/list/) and the [code actions overview](https://docs.devsense.com/vscode/code%20actions/overview/).
-
-### Navigation and rename
-
-- **Call hierarchy** shows incoming and outgoing calls for a method, which helps before renaming or removing it. See [Master Call Hierarchy](call-hierarchy.md).
-- **Type hierarchy** lets you explore parent types and subtypes ([March 2026](vscode-updates-2026-03.md)).
-- **Fully qualified name completion**: type `\` and the symbol is inserted as a fully qualified name instead of being auto-imported.
-- **Rename refactoring** moved to the free tier in PHP Tools for Visual Studio Code in 2026, and works better across [Laravel route and view names](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog).
+**New in 2026:** completion was [reworked in August](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog) to use multi-core CPUs, and Visual Studio got a re-implemented completion integration ([September](vs-updates-2026-09.md)). Type hierarchy arrived in [March](vscode-updates-2026-03.md), and rename moved to the free tier in Visual Studio Code.
 
 ![Type hierarchy](imgs/vscode-updates-2026-03/typehierarchy.png)
 
-### Frameworks: Laravel, Symfony, Doctrine, WordPress, Pest
+Docs: [Code Completion](https://docs.devsense.com/vscode/editor/completion/), [Navigation](https://docs.devsense.com/vscode/editor/navigation/)
 
-Framework support grew steadily through the year:
+#### Code actions and diagnostics
 
-- **Laravel**: better completion and types for models, factories and `View` without extra annotations, controller method completion, `Storage::fake` and `actingAs()` in tests, and navigation for named routes and views ([September](vscode-updates-2026-09.md), [January](vscode-updates-2026-01.md)).
-- **Symfony and Doctrine**: navigation for Symfony routes defined from attributes, Doctrine magic finders, and `mappedBy` in `#[OneToMany]` relationships ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)), plus completion and navigation for Symfony services and translation ids, Twig template parameters, and completion of service parameter names and route parameters.
-- **WordPress**: completion and references for custom actions and filters ([March](vscode-updates-2026-03.md), [June](vscode-updates-2026-06.md)).
-- **Pest and PHPUnit**: completion for Pest's high-order tests, PHPUnit groups in the testing panel, and completion in `#[DataProvider()]`.
+The editor reports problems as you type and offers quick fixes and refactorings under the light bulb or with <kbd>Ctrl+.</kbd>.
+
+- Analysis runs incrementally in the background, so only changed code is re-analyzed.
+- Quick fixes are also available in the Problems view, next to each problem.
+- Refactorings that simplify code, such as replacing `array()` with the short syntax or turning a `switch` into a `match`.
+- Severity and auto-fix on save can be configured in `.editorconfig`.
+
+**New in 2026:** code actions for modern syntax in the [January update](vscode-updates-2026-01.md), such as array spread and callable syntax, and for object-oriented code in the [September update](vscode-updates-2026-09.md): Promote Constructor Property, Extract Interface, Override Members and Implement Abstracts.
+
+![Array spread code action](imgs/vscode-updates-2026-01/code-action-array-spread.gif)
+
+Docs: [Code Actions](https://docs.devsense.com/vscode/code%20actions/overview/), [list of code actions](https://docs.devsense.com/vscode/code%20actions/list/), [Problems](https://docs.devsense.com/vscode/problems/)
+
+#### Code formatting
+
+The integrated formatter keeps PHP code in the code style your team uses.
+
+- Format Document, Format Selection and format on type.
+- Code styles such as PSR-12, PSR-2, Allman, K&R, Laravel and WordPress.
+- Formatting rules that override the selected code style.
+- HTML, JavaScript and CSS inside `.php`, Blade and Twig files.
+
+**New in 2026:** a new formatter engine for Visual Studio Code. It is more predictable: it changes only what it needs to, and never changes what the code does. New settings control keyword, type keyword, magic constant and cast casing, short cast names, spaces within cast parentheses and spaces around type operators ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)).
+
+![Format Document](https://docs.devsense.com/vscode/imgs/format-document.gif)
+
+Docs: [Code Formatting](https://docs.devsense.com/vscode/formatting/)
+
+#### Frameworks
+
+PHP Tools understands framework conventions, so completion, types and navigation work without extra annotations.
+
+- **Laravel:** models, factories, `View`, controller methods, and named routes and views.
+- **Symfony and Doctrine:** routes, services, translation ids, Twig template parameters, service parameter names, route parameters, and Doctrine magic finders.
+- **WordPress:** completion and references for custom actions and filters.
+
+**New in 2026:** better Laravel types and navigation ([January](vscode-updates-2026-01.md), [September](vscode-updates-2026-09.md)), WordPress custom hooks ([March](vscode-updates-2026-03.md), [June](vscode-updates-2026-06.md)), and Symfony and Doctrine navigation and completion ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)).
 
 ![Symbols resolved inside strings](imgs/vscode-updates-2026-03/resolve-string-symbols-1.png)
 
-See the [Laravel](https://docs.devsense.com/vscode/frameworks/laravel/) and [WordPress](https://docs.devsense.com/vscode/frameworks/wordpress/) pages for details.
+Docs: [Laravel](https://docs.devsense.com/vscode/frameworks/laravel/), [WordPress](https://docs.devsense.com/vscode/frameworks/wordpress/)
 
-### Performance
+### Run, debug and test
 
-*New in 2026.* Code completion was reworked in August to take advantage of [multi-core CPUs](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog), so it triggers faster and uses less CPU. PHP Tools for Visual Studio received a re-implemented completion integration based on the same idea, along with improvements to type inference, diagnostics and project indexing. See [Visual Studio, September 2026](vs-updates-2026-09.md).
+#### Debugging
 
-![Fast completion filtering in Visual Studio](https://www.devsense.com/content/updates/vs/imgs/completion-filtering.gif)
+Debug PHP with Xdebug from the editor: inspect variables, stack traces and exceptions, and step through the code.
 
-### Profiler
+- Breakpoints: conditional, on hit count, and logging to the Debug console.
+- Stepping by line, in and out; watch tooltips, locals and superglobals.
+- Break on exceptions, warnings and errors.
+- Debug launch profiles and a built-in web server.
 
-The profiler shows how much time was spent in each function and how many calls were made to it. It works with Xdebug and reads cachegrind output.
+**New in 2026:** function return values are shown after stepping out of a call, Xdebug settings can be overridden per workspace ([March](vscode-updates-2026-03.md)), and a [warning appears when a server path matches no `pathMapping` rule](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog).
 
-- **Start:** in VS Code, add `"profile": true` to a `launch.json` configuration, run it and make a request; a `cachegrind.out.*.gz` file is written. In Visual Studio, open the PHP Profiling tool window from the Debug menu, click Start Profiling and open your site in the browser.
-- **Call times:** the functions view lists calls, self time and total time per function.
-- **Callers and callees:** the function details view shows who calls a function and what it calls, with times.
-- **Hot paths:** in VS Code, hot paths of a loaded profile are highlighted in the source code.
-- **Tests:** profile PHPUnit tests from Test Explorer.
+![PHP debugging in Visual Studio Code](https://docs.devsense.com/vscode/debug/img/vscode-xdebug.png)
 
-See the docs for [Visual Studio Code](https://docs.devsense.com/vscode/tools/profiling/) and [Visual Studio](https://docs.devsense.com/vs/profiling/overview/).
+Docs: [Debugging in Visual Studio Code](https://docs.devsense.com/vscode/debug/), [Debugging in Visual Studio](https://docs.devsense.com/vs/debugging/breakpoints/)
+
+#### Testing
+
+Test Explorer runs and shows your PHPUnit, ParaTest and Pest tests next to the code.
+
+- One view with the status of every test, and test icons right in the code.
+- Run one or more tests, or debug them with Xdebug.
+- Profile tests and collect code coverage.
+- The test list updates automatically when the test files change.
+
+**New in 2026:** PHPUnit group filtering in the testing panel, completion for Pest's high-order tests, and completion in `#[DataProvider()]` ([changelog](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog)).
+
+![Test Explorer](https://docs.devsense.com/vscode/imgs/test-explorer.gif)
+
+Docs: [Test Explorer in Visual Studio Code](https://docs.devsense.com/vscode/test-explorer/), [Test Explorer in Visual Studio](https://docs.devsense.com/vs/testing/test-explorer/)
+
+#### Profiler
+
+The profiler shows how much time was spent in each function and how many calls were made to it. It works with Xdebug and reads cachegrind output, which helps you find slow and resource-consuming functions and classes.
+
+- Call times: calls, self time and total time per function.
+- Callers and callees of a function, with times.
+- Hot paths highlighted in the source code in Visual Studio Code.
+- Profiling of PHPUnit tests from Test Explorer.
 
 ![Profiler call times](https://docs.devsense.com/vscode/tools/imgs/profile-calltimes.png)
 
-### Composer
+Docs: [Profiler in Visual Studio Code](https://docs.devsense.com/vscode/tools/profiling/), [Profiler in Visual Studio](https://docs.devsense.com/vs/profiling/overview/)
+
+#### Composer
 
 Composer is built in, so you manage packages without leaving the editor.
 
-- **VS Code:** the `composer.json` editor completes package names and versions from packagist.org, shows tooltips and the installed version next to each requirement, offers `update` and `remove` code actions and a CodeLens to run scripts. Abandoned packages are reported in the Problems view. Commands such as `composer: install`, `update` and `require` run as VS Code tasks. See [Composer in VS Code](https://docs.devsense.com/vscode/tools/composer/).
-- **Visual Studio:** browse and install packages from packagist.org in a dialog, manage installed packages in Solution Explorer, and see Composer output in the Output pane. See [Composer in Visual Studio](https://docs.devsense.com/vs/project/composer/).
-- **New in 2026 for Visual Studio:** the Composer dependencies tree in Solution Explorer.
+- Visual Studio Code: `composer.json` completion for package names and versions from packagist.org, with tooltips and installed versions.
+- Visual Studio Code: `update` and `remove` code actions, and abandoned packages in the Problems view.
+- Visual Studio: install packages from packagist.org in a dialog and manage them in Solution Explorer.
+
+**New in 2026:** the Composer dependencies tree in Solution Explorer in Visual Studio.
 
 ![Composer dependencies tree in Visual Studio](https://www.devsense.com/content/updates/vs/imgs/composer-tree.png)
 
-## Also in the product
+Docs: [Composer in Visual Studio Code](https://docs.devsense.com/vscode/tools/composer/), [Composer in Visual Studio](https://docs.devsense.com/vs/project/composer/)
 
-A shorter list of other things that are part of PHP Tools, with what changed in 2026 where something did:
+### AI
 
-- **Debugging.** Function return values are shown after stepping out of a call, Xdebug settings can be overridden per workspace ([March 2026](vscode-updates-2026-03.md)), and a [warning appears when a server path matches no `pathMapping` rule](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog). See [Debugging](https://docs.devsense.com/vscode/debug/).
-- **Test Explorer.** PHPUnit, ParaTest and Pest in one view, with PHPUnit group filtering added this year. See [Test Explorer](https://docs.devsense.com/vscode/test-explorer/).
-- **PHP 8.5 and 8.6 language support.** Language support follows the language. This year it added pipe operator (`|>`) checks, with validation that arguments are valid callables and compatibility checks, plus code actions that simplify pipe expressions ([January 2026](vscode-updates-2026-01.md)); the `clone` with syntax and the `(void)` cast ([March 2026](vscode-updates-2026-03.md)); and PHP 8.6 partial function application, ahead of the release ([PHP 8.6 Partial Function Application](php-8-6-pfa-visualstudio.md)).
-- **IntelliPHP.** On-machine AI code suggestions: they run locally on the CPU, with no code sent to a server. See [Faster PHP Coding with IntelliPHP Autocomplete](intelliphp-autocomplete.md) and the [June update](vscode-updates-2026-06.md) for Starred Suggestions.
+#### MCP server for AI agents
+
+The built-in MCP (Model Context Protocol) server in PHP Tools for Visual Studio Code lets AI agents ask the language server instead of inferring everything from raw files.
+
+- Symbols and their locations, types, inheritance, references and usages.
+- Call hierarchies and project structure.
+- Framework-specific information for Laravel, WordPress and Symfony.
+- Your code stays on your machine, and you choose which agent connects, including [OpenAI Codex](https://docs.devsense.com/other/mcp/codex/) and Claude Code.
+
+**New in 2026:** the whole MCP server. See [Give AI Agents Deeper PHP Context with the MCP Server](mcp-server-ai-agents.md).
+
+![MCP tools](imgs/vscode-updates-2026-09/mcp-tools.png)
+
+Docs: [MCP server for Visual Studio Code](https://docs.devsense.com/vscode/ai/mcp/), [MCP documentation](https://docs.devsense.com/other/mcp/)
+
+#### IntelliPHP
+
+IntelliPHP suggests PHP code as you type, from short completions to whole lines.
+
+- Runs locally on your machine, on the CPU.
+- No code is sent to a server.
+- Trained specifically on PHP code, for context-aware suggestions.
+- Its main aim is to save time spent typing; you can disable or uninstall it at any time.
+
+**New in 2026:** Starred Suggestions, which re-rank the completion list with star icons ([June update](vscode-updates-2026-06.md)).
 
 ![IntelliPHP suggestions](https://docs.devsense.com/vscode/ai/imgs/intelliphp-vscode.gif)
+
+Docs: [IntelliPHP](https://docs.devsense.com/vscode/ai/intelliphp/), [Faster PHP Coding with IntelliPHP Autocomplete](intelliphp-autocomplete.md)
+
+## Also new in 2026
+
+- **PHP 8.5 and 8.6 language support:** pipe operator (`|>`) checks and code actions that simplify pipe expressions ([January](vscode-updates-2026-01.md)), the `clone` with syntax and the `(void)` cast ([March](vscode-updates-2026-03.md)), and PHP 8.6 partial function application ([PFA post](php-8-6-pfa-visualstudio.md)).
 
 ## Looking ahead
 
