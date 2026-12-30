@@ -18,6 +18,8 @@ categories:
 
 AI coding agents are powerful, but they still need to discover the structure of your PHP codebase before they can make useful changes. A text-based agent has to read files and guess which symbols refer to the same class, which methods call each other, and how your Laravel application is wired together.
 
+<!-- more -->
+
 PHP Tools for Visual Studio Code now includes a built-in **MCP (Model Context Protocol) server** that exposes the language server's understanding of your project to compatible AI agents such as Claude, Cursor, Windsurf, and Trae. Instead of inferring everything from raw file contents, the agent can query PHP Tools directly for:
 
 - PHP symbols and their locations
@@ -29,8 +31,6 @@ PHP Tools for Visual Studio Code now includes a built-in **MCP (Model Context Pr
 - Project structure
 
 In this guide you'll learn how to enable the MCP server and connect it to your AI editor.
-
-<!-- more -->
 
 ## Requirements
 
