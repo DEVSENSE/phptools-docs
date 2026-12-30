@@ -148,27 +148,13 @@ Composer is built in, so you manage packages without leaving the editor.
 
 ![Composer dependencies tree in Visual Studio](https://www.devsense.com/content/updates/vs/imgs/composer-tree.png)
 
-## PHP 8.5 and 8.6 support
-
-PHP Tools follows the language as it evolves. This year that meant:
-
-- **The `|>` pipe operator** (PHP 8.5): type inference, validation that arguments are valid callables, compatibility checks and code actions for simplifying pipe expressions ([January 2026](vscode-updates-2026-01.md)).
-- **`clone` with property updates** (PHP 8.5): the new `clone` function syntax is understood by code intelligence, and a code action converts `clone` to `clone with` (shown under Code actions above; [March 2026](vscode-updates-2026-03.md)).
-- **The `(void)` cast**: parsing, formatting and diagnostics ([March 2026](vscode-updates-2026-03.md)).
-- **PHP 8.6 partial function application**, ahead of the release, with type inference, inlay hints and signature help ([PHP 8.6 Partial Function Application](php-8-6-pfa-visualstudio.md)).
-
-![Pipe operator](imgs/vscode-updates-2026-01/pipe-operator.png)
-
-![clone with](imgs/vscode-updates-2026-03/clone-with.png)
-
-![Partial function application in PHP Tools](imgs/php-8-6-pfa-visualstudio/sample-4.png)
-
 ## Also in the product
 
 A shorter list of other things that are part of PHP Tools, with what changed in 2026 where something did:
 
 - **Debugging.** Function return values are shown after stepping out of a call, Xdebug settings can be overridden per workspace ([March 2026](vscode-updates-2026-03.md)), and a [warning appears when a server path matches no `pathMapping` rule](https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog). See [Debugging](https://docs.devsense.com/vscode/debug/).
 - **Test Explorer.** PHPUnit, ParaTest and Pest in one view, with PHPUnit group filtering added this year. See [Test Explorer](https://docs.devsense.com/vscode/test-explorer/).
+- **PHP 8.5 and 8.6 language support.** Language support follows the language. This year it added pipe operator (`|>`) checks, with validation that arguments are valid callables and compatibility checks, plus code actions that simplify pipe expressions ([January 2026](vscode-updates-2026-01.md)); the `clone` with syntax and the `(void)` cast ([March 2026](vscode-updates-2026-03.md)); and PHP 8.6 partial function application, ahead of the release ([PHP 8.6 Partial Function Application](php-8-6-pfa-visualstudio.md)).
 - **IntelliPHP.** On-machine AI code suggestions: they run locally on the CPU, with no code sent to a server. See [Faster PHP Coding with IntelliPHP Autocomplete](intelliphp-autocomplete.md) and the [June update](vscode-updates-2026-06.md) for Starred Suggestions.
 
 ![IntelliPHP suggestions](https://docs.devsense.com/vscode/ai/imgs/intelliphp-vscode.gif)
