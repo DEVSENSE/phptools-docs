@@ -169,14 +169,20 @@ Docs: [other editors][d-other].
 
 ## 2026, month by month
 
-Dates come from the [VS Code changelog][cl].
+Here are a few highlights from the [VS Code changelog][cl], month by month:
 
-- January: Unused class members dimmed, and return values after Step Out ([update post][p01]).
-- March: Type Hierarchy and Starred Suggestions ([Type Hierarchy][p03], [Starred Suggestions][p06]).
-- June: Find References for string values such as WordPress hooks, and Xdebug virtual exceptions ([update post][p06]).
-- September: The MCP server and Call Hierarchy ([update post][p09]).
-- October and November: Codex compatibility and closure inference in `array_map()`, then Doctrine support and the check for conditions that are always false ([changelog][cl]).
-- December: Symfony services and translation ids, and Twig in VS Code ([changelog][cl]).
+- **January — Keep coding with an error-tolerant parser.** IntelliSense and diagnostics can recover from syntax errors as you edit, so a half-written change does not leave the rest of the file without useful PHP support.
+- **February — Stronger Laravel and Pest support.** PHP Tools understands more Laravel testing patterns and Pest conventions, bringing relevant completion and type information into everyday test code.
+- **March — Starred Suggestions put likely completions first.** Find the member you need with less typing, and use Type Hierarchy to explore relationships between classes and interfaces.
+- **April — Expanded Laravel and Livewire intelligence.** Framework-aware completion helps you work with controller actions and Livewire views without leaving the editor to look up conventions.
+- **May — More complete WordPress support.** Better handling of WordPress's type conventions improves completion and cuts down on misleading diagnostics in plugin and theme code.
+- **June — Navigate framework concepts, not just PHP identifiers.** Find references and navigate callable strings and WordPress hooks, making convention-based code easier to understand and change safely.
+- **July — Refactor and modernize APIs in place.** Quick fixes for deprecated symbols can apply their suggested replacements directly, keeping maintenance work close to the code.
+- **August — Faster, smarter completion across the project.** Multi-core performance improvements keep suggestions responsive, while fully qualified name completion makes symbols easier to discover.
+- **September — PHP Tools brings code intelligence to AI agents.** The integrated MCP server lets compatible agents query PHP-aware tools, and Call Hierarchy helps developers trace how code is connected.
+- **October — PHP 8.6's partial function application gets editor support.** Type inference, signature help and inlay hints make the new callable syntax practical to write and understand.
+- **November — Doctrine ORM joins the framework intelligence.** Magic finder completion and relationship navigation help developers move between ORM queries and the properties that back them.
+- **December — A new formatter and broader template support.** Format PHP alongside HTML, JavaScript and CSS in mixed files, while Symfony and Twig support brings framework-aware completion into more of the project.
 
 Visual Studio followed its own releases: [April][vs89] brought Starred Suggestions, [August][vs90] the rebuilt completion and the Composer tree, and [October][vs91] the constructor promotion action.
 
@@ -187,10 +193,6 @@ Install PHP Tools for [VS Code][install-code] (also on [open-vsx][open-vsx]) or 
 Questions and bug reports go to the [community forum][forum]. Thank you to everyone who sent feedback this year.
 
 [cl]: https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog
-[p01]: vscode-updates-2026-01.md
-[p03]: vscode-updates-2026-03.md
-[p06]: vscode-updates-2026-06.md
-[p09]: vscode-updates-2026-09.md
 [vs89]: https://www.devsense.com/en/updates/vs/v1-89
 [vs90]: https://www.devsense.com/en/updates/vs/v1-90
 [vs91]: https://www.devsense.com/en/updates/vs/v1-91
