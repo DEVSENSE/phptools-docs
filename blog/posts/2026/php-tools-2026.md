@@ -143,21 +143,30 @@ Docs: [debugging in VS Code][d-debug], [Test Explorer][d-test], [profiling][d-pr
 
 Ask an agent which methods call `calculateTotal()`, which classes implement `PaymentGateway`, or where a route named `checkout` is used, and it reads files and guesses. In a large codebase, guessing is where the wrong answers come from.
 
-Your agent still does its own job, writing and changing code. What changes is how it finds its footing. Since September, PHP Tools for VS Code includes an MCP server, so instead of opening a dozen files to see which class a call lands on, an agent such as Claude can ask once. It can ask about symbols and where they are, about references, about call analysis, and about the problems in a file. The answers come from the analysis you already use in the editor, not from reading files and guessing.
+PHP Tools offers different kinds of AI help for different jobs. **[IntelliPHP][d-intelliphp]** is a separate VS Code extension that suggests PHP text inline, from short completions to whole lines and snippets. Its PHP-trained model runs locally, so your code stays on your machine; accept a suggestion with Tab or keep typing.
+
+**[Starred Suggestions][d-starred]** works inside PHP Tools' completion list instead. After `->`, `?->` or `::`, its local model ranks likely members and marks the top five with a star. It helps you choose among PHP-aware IntelliSense results; it does not generate inline code, and it is distinct from the IntelliPHP extension.
+
+The MCP server does a third job: it gives compatible AI agents access to PHP Tools' workspace-aware information. The agent still writes and changes code; it can ask PHP Tools about symbols, references, calls and diagnostics rather than guessing from files alone. MCP provides tools, not the AI model, so whether the connected agent runs locally or sends information to a service depends on that agent and its configuration.
 
 ![An AI agent asks which methods call calculateTotal(); over MCP the PHP Tools language server answers with the exact callers, file and line](imgs/php-tools-2026/ai-agent-mcp-2026.png)
 
-It works in VS Code and in editors built on it that support MCP server extensions, such as Cursor, Windsurf and Trae, and you can wire it into Antigravity by hand. In October, Codex compatibility followed. If you would rather not confirm every call, you can let agents run the tools without approval, and the server has settings to switch it on or off and to change its port.
+The integrated server is available in VS Code and compatible editors that support its MCP integration, including Cursor, Windsurf and Trae. Antigravity can be connected manually. Codex compatibility followed in October. You can keep approval prompts for tool calls or configure the editor to run them without confirmation; the server can also be enabled or disabled in settings.
 
-Other editors get the same thing through `devsense-php-ls`, the standalone language server, which includes the MCP server, and a standalone `devsense-php-mcp` is available as well.
+For standalone language-server and MCP setups, see [PHP Tools from the terminal](#php-tools-from-the-terminal).
 
 Docs: [MCP server][d-mcp].
 
 ## One engine, every editor
 
-You probably don't live in one editor. PHP Tools is built on a shared language-server architecture, so the same core PHP analysis serves each of them, though features differ by editor, as you have seen above.
+You probably don't live in one editor. PHP Tools is built on a shared language-server architecture, but the available features depend on the editor and how you connect it:
 
-Visual Studio, Community edition included, has its own extension, and so does VS Code, which also runs in its forks, Cursor, VSCodium and Google Antigravity, and in the browser on vscode.dev and github.dev with some limits. Zed, Neovim and Sublime Text each have a documented setup, and Premium features need a license key there. Any other editor that speaks LSP can use `devsense-php-ls`, and `phpy` analyzes and formats PHP files from a terminal.
+| Where you work | PHP Tools integration | What to know |
+| --- | --- | --- |
+| Visual Studio | Dedicated extension | Community edition is supported. Starred Suggestions is available, alongside the Visual Studio-specific workflows described above. |
+| VS Code and compatible editors | Official VS Code extension | Also works in compatible forks such as Cursor, VSCodium and Google Antigravity. `vscode.dev` and `github.dev` have some limitations. IntelliPHP is a separate VS Code extension; MCP support depends on whether the editor supports the integration. |
+| Other LSP editors | `devsense-php-ls` | Zed, Neovim, Sublime Text and other LSP clients can use the language server. Premium features require a license; Starred Suggestions is available in Zed, Neovim and Sublime Text with a license. |
+| Terminal | `devsense-php-ls`, `devsense-php-mcp`, `phpy` | Language-server and MCP services, plus direct PHP file analysis and formatting; see the section below. |
 
 ![The PHP Tools core analysis, PHP 5.4 to 8.6, behind Visual Studio, VS Code and its forks, vscode.dev, Zed, Neovim, Sublime Text, any LSP editor and the terminal](imgs/php-tools-2026/one-engine-2026.png)
 
@@ -166,6 +175,28 @@ Visual Studio 2022 and 2026 are supported, and most of this year's improvements 
 Since November, the VS Code interface speaks Czech, German, Spanish, Japanese and Chinese. And on the language side, PHP Tools supports PHP 5.4 to 8.6, including the new PHP 8.5 and 8.6 syntax, from the pipe operator and the `(void)` cast to partial function application; in VS Code, the default language level is now 8.6.
 
 Docs: [other editors][d-other].
+
+## PHP Tools from the terminal
+
+Not every PHP task starts in an IDE. PHP Tools provides standalone Node.js tools for editor integrations, AI agents and direct command-line analysis:
+
+- **[`phpy`][d-phpy]** analyzes and formats PHP files directly from the command line, without opening an editor. Install it with:
+
+  ```sh
+  npm install --global phpy
+  ```
+
+- **[`devsense-php-ls`][d-lsp]** is the standalone language server for editors that speak the Language Server Protocol (LSP). It also includes an MCP server in one process, so an agent can use PHP Tools' code intelligence without starting a separate MCP process. Install it with:
+
+  ```sh
+  npm install --global devsense-php-ls
+  ```
+
+- **[`devsense-php-mcp`][d-mcp-standalone]** is a standalone MCP server for connecting compatible AI applications to PHP-aware tools.
+
+  ```sh
+  npm install --global devsense-php-mcp
+  ```
 
 ## 2026, month by month
 
@@ -193,6 +224,11 @@ Install PHP Tools for [VS Code][install-code] (also on [open-vsx][open-vsx]) or 
 Questions and bug reports go to the [community forum][forum]. Thank you to everyone who sent feedback this year.
 
 [cl]: https://marketplace.visualstudio.com/items/DEVSENSE.phptools-vscode/changelog
+[d-intelliphp]: https://docs.devsense.com/vscode/ai/intelliphp/
+[d-starred]: https://docs.devsense.com/vscode/ai/starred-suggestions/
+[d-lsp]: https://docs.devsense.com/other/lsp/
+[d-mcp-standalone]: https://docs.devsense.com/other/mcp/
+[d-phpy]: https://docs.devsense.com/other/phpy/
 [vs89]: https://www.devsense.com/en/updates/vs/v1-89
 [vs90]: https://www.devsense.com/en/updates/vs/v1-90
 [vs91]: https://www.devsense.com/en/updates/vs/v1-91
